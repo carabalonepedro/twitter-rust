@@ -1,12 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cpft;
 mod proxy;
 mod tunnel;
 mod warp_config;
 
 use anyhow::Result;
 use std::net::SocketAddr;
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use tauri::menu::{Menu, MenuItem, Submenu};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tracing::{error, info};
 
 async fn boot_warp_proxy() -> Result<SocketAddr> {
@@ -14,6 +16,25 @@ async fn boot_warp_proxy() -> Result<SocketAddr> {
     let tun = tunnel::WarpTunnel::start(cfg).await?;
     let addr = proxy::start_http_proxy(tun).await?;
     Ok(addr)
+}
+
+fn open_cpft_options(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("cpft-options") {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+        return;
+    }
+
+    let _ = WebviewWindowBuilder::new(
+        app,
+        "cpft-options",
+        WebviewUrl::App("cpft/options.html".into()),
+    )
+    .title("Control Panel for Twitter - Configurações")
+    .inner_size(740.0, 800.0)
+    .resizable(true)
+    .build();
 }
 
 fn main() {
@@ -80,13 +101,72 @@ fn main() {
     let proxy_arg = format!("--proxy-server=http://{}", proxy_addr);
     info!("Launching Tauri WebView2 with {}", proxy_arg);
 
+    let cpft_state = cpft::CpftState::load();
+    let initial_cpft_config = cpft_state.snapshot();
+
     tauri::Builder::default()
+        .manage(cpft_state)
+        .invoke_handler(tauri::generate_handler![
+            cpft::cpft_storage_get,
+            cpft::cpft_storage_set,
+            cpft::cpft_storage_remove,
+        ])
         .setup(move |app| {
+            let cpft_open_i = MenuItem::with_id(
+                app,
+                "cpft-open",
+                "Configurações do Control Panel...",
+                true,
+                Some("CmdOrCtrl+,"),
+            )?;
+            let cpft_toggle_i = MenuItem::with_id(
+                app,
+                "cpft-toggle",
+                "Ativar / Desativar Control Panel",
+                true,
+                None::<&str>,
+            )?;
+            let cpft_menu = Submenu::with_items(
+                app,
+                "Control Panel",
+                true,
+                &[&cpft_open_i, &cpft_toggle_i],
+            )?;
+
+            let reload_i = MenuItem::with_id(app, "nav-reload", "Recarregar X", true, Some("F5"))?;
+            let home_i = MenuItem::with_id(app, "nav-home", "Página Inicial", true, None::<&str>)?;
+            let nav_menu = Submenu::with_items(app, "Navegação", true, &[&home_i, &reload_i])?;
+
+            let menu = Menu::with_items(app, &[&cpft_menu, &nav_menu])?;
+            app.set_menu(menu)?;
+
+            app.on_menu_event(|app, event| match event.id.as_ref() {
+                "cpft-open" => open_cpft_options(app),
+                "cpft-toggle" => {
+                    let state = app.state::<cpft::CpftState>();
+                    let enabled = state.toggle_enabled(app);
+                    info!("Control Panel for Twitter enabled={}", enabled);
+                }
+                "nav-reload" => {
+                    if let Some(win) = app.get_webview_window("main") {
+                        let _ = win.eval("window.location.reload()");
+                    }
+                }
+                "nav-home" => {
+                    if let Some(win) = app.get_webview_window("main") {
+                        let _ = win.eval("window.location.href = 'https://x.com/home'");
+                    }
+                }
+                _ => {}
+            });
+
+            let init_script = cpft::build_init_script(&initial_cpft_config);
             let url = WebviewUrl::External("https://x.com".parse().unwrap());
             let mut builder = WebviewWindowBuilder::new(app, "main", url)
-                .title("Twitter / X (Cloudflare WARP)")
+                .title("Twitter / X (Cloudflare WARP + Control Panel)")
                 .inner_size(1280.0, 860.0)
-                .resizable(true);
+                .resizable(true)
+                .initialization_script(&init_script);
 
             #[cfg(windows)]
             {

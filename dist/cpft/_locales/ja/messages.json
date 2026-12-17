@@ -1,0 +1,688 @@
+{
+  "addAddMutedWordMenuItem": {
+    "message": "ナビゲーションメニューに「ミュートするキーワードを追加」を追加"
+  },
+  "addFocusedTweetAccountLocation": {
+    "message": "投稿者のアカウントの場所を表示"
+  },
+  "addUserHoverCardAccountLocation": {
+    "message": "ユーザーカードにアカウントの場所を表示"
+  },
+  "advancedOptions": {
+    "message": "詳細設定"
+  },
+  "appStoreSubtitle": {
+    "message": "タイムラインを制御せよ"
+  },
+  "appearanceOptions": {
+    "message": "外観"
+  },
+  "backupAndRestoreOptions": {
+    "message": "バックアップと復元"
+  },
+  "bypassAgeVerification": {
+    "message": "年齢確認をバイパス"
+  },
+  "bypassMediaContextMenu": {
+    "message": "ブラウザのコンテキストメニューを使用"
+  },
+  "cleanTweetLinks": {
+    "message": "追跡情報なしでツイートのリンクをコピー"
+  },
+  "clearFeatureSearch": {
+    "message": "検索をクリア"
+  },
+  "customTheme": {
+    "message": "カスタムテーマカラー"
+  },
+  "customThemeInfo": {
+    "message": "<a>表示設定</a>ページでカスタムカラーを選択してください"
+  },
+  "darkModeTheme": {
+    "message": "ダークモードのテーマ"
+  },
+  "debug": {
+    "message": "デバッグモード"
+  },
+  "debugInfo": {
+    "message": "デバッグログを有効化し、ツイートデバッグ情報をタイムラインに表示"
+  },
+  "debugLogGetElementStats": {
+    "message": "getElement() の統計をログに出力"
+  },
+  "debugLogTimelineStats": {
+    "message": "タイムライン統計をログ"
+  },
+  "defaultFollowingToRecent": {
+    "message": "フォロー中をデフォルトで「最新」に並べ替え"
+  },
+  "defaultToFollowing": {
+    "message": "デフォルトで「フォロー中」を使用"
+  },
+  "defaultToLatestSearch": {
+    "message": "検索のデフォルトは「最新」タブ"
+  },
+  "developerOptions": {
+    "message": "開発者"
+  },
+  "disableHomeTimeline": {
+    "message": "「ホーム」タイムラインを無効化"
+  },
+  "disableHomeTimelineInfo": {
+    "message": "Twitterに時間を盗まれていませんか？「ホーム」タイムラインの利用を控えてみる"
+  },
+  "disableTweetTextFormatting": {
+    "message": "ツイートの太字と斜体を無効にする"
+  },
+  "disableUsSportFeatures": {
+    "message": "米国スポーツ機能を無効にする"
+  },
+  "disabled": {
+    "message": "無効"
+  },
+  "disableVideoLooping": {
+    "message": "動画のループ再生を無効にする"
+  },
+  "disableVideoScrolling": {
+    "message": "動画のスクロールを無効にする"
+  },
+  "disabledHomeTimelineRedirect": {
+    "message": "「ホーム」のリダイレクト先"
+  },
+  "dontUseChirpFont": {
+    "message": "Chirpフォントを使用しない"
+  },
+  "dropdownMenuFontWeight": {
+    "message": "メニューの文字を通常の太さにする"
+  },
+  "enableCustomCss": {
+    "message": "カスタムCSS"
+  },
+  "enabled": {
+    "message": "有効"
+  },
+  "exportSettings": {
+    "message": "エクスポート"
+  },
+  "exportSettingsLabel": {
+    "message": "設定をエクスポート"
+  },
+  "extensionDescription": {
+    "message": "Twitter をより細かく制御し、不足している機能を追加して UI を改善します"
+  },
+  "extensionDescriptionShort": {
+    "message": "Twitter をより細かく制御し、不足している機能を追加して UI を改善します"
+  },
+  "extensionName": {
+    "message": "Control Panel for Twitter"
+  },
+  "extensionNameDisabled": {
+    "message": "Control Panel for Twitter (無効)"
+  },
+  "fastBlock": {
+    "message": "ブロックの確認をスキップ"
+  },
+  "features": {
+    "message": "機能"
+  },
+  "featuresDisabledInfo": {
+    "message": "拡張機能を有効にすると変更が適用されます"
+  },
+  "fontSize": {
+    "message": "フォントサイズ"
+  },
+  "fullWidthContent": {
+    "message": "タイムラインのコンテンツを全幅表示"
+  },
+  "fullWidthContentInfo": {
+    "message": "サイドバーを非表示にして、タイムラインコンテンツを全幅表示にする"
+  },
+  "fullWidthMedia": {
+    "message": "メディア＆カードを全幅表示"
+  },
+  "hideAccountSwitcher": {
+    "message": "アカウントの切り替え"
+  },
+  "hideAdsNav": {
+    "message": "広告"
+  },
+  "hideAiTweets": {
+    "message": "「AIで生成」ツイートを非表示"
+  },
+  "hideArticlesNav": {
+    "message": "記事"
+  },
+  "hideAllMetrics": {
+    "message": "すべて非表示"
+  },
+  "hideBookmarkButton": {
+    "message": "ブックマークボタンを非表示"
+  },
+  "hideBookmarkMetrics": {
+    "message": "ブックマーク"
+  },
+  "hideBusinessNav": {
+    "message": "ビジネス"
+  },
+  "hideCalls": {
+    "message": "通話を非表示にする"
+  },
+  "hideChatDrawer": {
+    "message": "チャットドロワー"
+  },
+  "hideChatNav": {
+    "message": "チャット"
+  },
+  "hideCommunitiesNav": {
+    "message": "コミュニティ"
+  },
+  "hideComposeTweet": {
+    "message": "メインのツイートボタンを非表示"
+  },
+  "hideConnectNav": {
+    "message": "フォロー"
+  },
+  "hideCreatorStudioNav": {
+    "message": "Creator Studio"
+  },
+  "hideDiscoverSuggestions": {
+    "message": "「発見」の提案を非表示"
+  },
+  "hideEditImage": {
+    "message": "「画像を編集」ボタンを非表示"
+  },
+  "hideExploreNav": {
+    "message": "話題を検索"
+  },
+  "hideExploreNavWithSidebar": {
+    "message": "サイドバーが非表示の場合に表示"
+  },
+  "hideExplorePageContents": {
+    "message": "「話題を検索」を検索のみに使用"
+  },
+  "hideExplorePageContentsInfo": {
+    "message": "検索ボックスの下にあるタブとコンテンツを非表示"
+  },
+  "hideFollowingMenu": {
+    "message": "フォロー中の「並べ替え」メニューを非表示"
+  },
+  "hideFollowingMetrics": {
+    "message": "フォロー／フォロワー"
+  },
+  "hideForYouTimeline": {
+    "message": "「おすすめ」を非表示"
+  },
+  "hideGrok": {
+    "message": "Grok を非表示にする"
+  },
+  "hideGrokTweets": {
+    "message": "Grokのツイートを非表示"
+  },
+  "hideHistoryNav": {
+    "message": "履歴"
+  },
+  "hideInlinePrompts": {
+    "message": "インラインプロンプトを非表示"
+  },
+  "hideJobs": {
+    "message": "募集を非表示にする"
+  },
+  "hideLikeMetrics": {
+    "message": "いいね件数"
+  },
+  "hideListRetweets": {
+    "message": "リスト内のリツイートを非表示"
+  },
+  "hideListsNav": {
+    "message": "リスト"
+  },
+  "hideLiveBroadcastBar": {
+    "message": "ライブ放送バーを非表示"
+  },
+  "hideLiveBroadcasts": {
+    "message": "ライブ放送を非表示"
+  },
+  "hideManageTimelines": {
+    "message": "「タイムラインを管理」ボタンを非表示"
+  },
+  "hideMetrics": {
+    "message": "メトリクスを非表示"
+  },
+  "hideMoney": {
+    "message": "Money を非表示にする"
+  },
+  "hideMoreFromThisAuthor": {
+    "message": "「この作者の他の投稿」を非表示"
+  },
+  "hideMoreSlideOutMenuItemsOptions_desktop": {
+    "message": "使用しない「もっと見る」メニューの項目を非表示"
+  },
+  "hideNavigationItemsOptions": {
+    "message": "ナビゲーション項目を非表示"
+  },
+  "hideNotificationLikes": {
+    "message": "通知内の「いいね！」を非表示"
+  },
+  "hideNotificationRecommendations": {
+    "message": "通知内のおすすめを非表示"
+  },
+  "hideNotificationRetweets": {
+    "message": "通知内のリツイートを非表示"
+  },
+  "hideNotifications": {
+    "message": "通知を非表示"
+  },
+  "hidePaidPartnerships": {
+    "message": "有料パートナーシップのツイートを非表示"
+  },
+  "hidePremiumReplies": {
+    "message": "プレミアム ブルー チェックの返信を非表示にする"
+  },
+  "hidePremiumUpsells": {
+    "message": "プレミアムのアップセルを非表示にする"
+  },
+  "hideProfileHeaderMetrics": {
+    "message": "プロフィールヘッダーのメトリクス"
+  },
+  "hideProfileRetweets": {
+    "message": "ユーザープロフィールでのリツイートを非表示にする"
+  },
+  "hideQuoteTweetMetrics": {
+    "message": "引用ツイート件数"
+  },
+  "hideQuotesFromCount": {
+    "message": "ミュートしたユーザー ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "hideReplyMetrics": {
+    "message": "返信件数"
+  },
+  "hideRetweetMetrics": {
+    "message": "リツイート件数"
+  },
+  "hideSeeNewTweets": {
+    "message": "新着ツイートのポップアップを非表示"
+  },
+  "hideShareTweetButton": {
+    "message": "シェアボタンを非表示"
+  },
+  "hideSidebarContent": {
+    "message": "サイドバーコンテンツを非表示にする"
+  },
+  "hideSortRepliesMenu": {
+    "message": "「返信を並べ替え」メニューを非表示"
+  },
+  "hideSpacesNav": {
+    "message": "スペースを作成"
+  },
+  "hideSubscriptions": {
+    "message": "サブスクリプションを非表示にする"
+  },
+  "hideSuggestedContentSearch": {
+    "message": "検索のおすすめコンテンツを非表示"
+  },
+  "hideSuggestedContentTimeline": {
+    "message": "おすすめコンテンツを非表示"
+  },
+  "hideSuggestedFollows": {
+    "message": "おすすめのフォローを非表示"
+  },
+  "hideTimelineTweetBox": {
+    "message": "「いまどうしてる？」ボックスを非表示"
+  },
+  "hideTodaysNews": {
+    "message": "「本日のニュース」を非表示"
+  },
+  "hideUnavailableQuoteTweets": {
+    "message": "表示できないツイートやミュートしたツイートを非表示にする"
+  },
+  "hideUnusedUiItemsOptions": {
+    "message": "使用しないUI項目を非表示"
+  },
+  "hideVerifiedTabs": {
+    "message": "フォロワーの「認証済み」タブを非表示"
+  },
+  "hideViewActivityLinks": {
+    "message": "「アクティビティを表示」リンクを非表示"
+  },
+  "hideViews": {
+    "message": "表示回数を非表示"
+  },
+  "hideWhatsHappening": {
+    "message": "「いまどうしてる？」を非表示"
+  },
+  "homeTimelineOptions": {
+    "message": "ホームタイムライン"
+  },
+  "importSettings": {
+    "message": "インポート"
+  },
+  "importSettingsLabel": {
+    "message": "設定をインポート"
+  },
+  "importSettingsInfo": {
+    "message": "このブラウザーの設定を置き換えます"
+  },
+  "importSettingsSyncedInfo": {
+    "message": "すべてのブラウザーで同期されている設定を置き換えます"
+  },
+  "invalidJsonFile": {
+    "message": "無効なJSONファイル: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidSettings": {
+    "message": "無効な設定: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "lightModeTheme": {
+    "message": "ライトモードのテーマ"
+  },
+  "mediaOptions": {
+    "message": "メディア"
+  },
+  "mutableQuoteTweets": {
+    "message": "引用ツイートのミュートを有効にする"
+  },
+  "mutedTweetsCount": {
+    "message": "ミュートされたツイート（$COUNT$）",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "mutedWords": {
+    "message": "どこでも単語をミュート"
+  },
+  "mutedWordsInfo": {
+    "message": "特定の単語、フレーズ、またはパターンを含むツイートを非表示 - 1行に1つ"
+  },
+  "navBaseFontSize": {
+    "message": "ナビゲーションを通常の文字にする"
+  },
+  "navDensity": {
+    "message": "ナビゲーションの密度"
+  },
+  "needMoreRoom": {
+    "message": "もっと広いスペースが必要ですか？"
+  },
+  "noFileSelected": {
+    "message": "ファイルが選択されていません"
+  },
+  "noMatchingFeatures": {
+    "message": "一致する機能がありません"
+  },
+  "noSettingsObject": {
+    "message": "JSONファイルに設定オブジェクトが見つかりません"
+  },
+  "notifications": {
+    "message": "通知"
+  },
+  "openInTabLink": {
+    "message": "タブで開く"
+  },
+  "openOptionsPage": {
+    "message": "設定ページを開く"
+  },
+  "option_automatic": {
+    "message": "自動"
+  },
+  "option_badges": {
+    "message": "バッジのみ非表示"
+  },
+  "option_comfortable": {
+    "message": "快適"
+  },
+  "option_compact": {
+    "message": "コンパクト"
+  },
+  "option_default": {
+    "message": "デフォルト"
+  },
+  "option_dim": {
+    "message": "ダークブルー"
+  },
+  "option_hide": {
+    "message": "非表示"
+  },
+  "option_ignore": {
+    "message": "そのまま"
+  },
+  "option_large": {
+    "message": "大"
+  },
+  "option_legacy": {
+    "message": "従来"
+  },
+  "option_light": {
+    "message": "明るい"
+  },
+  "option_lightsOut": {
+    "message": "ブラック"
+  },
+  "option_liked": {
+    "message": "いいね"
+  },
+  "option_mostRecent": {
+    "message": "新しい順"
+  },
+  "option_popular": {
+    "message": "人気"
+  },
+  "option_recent": {
+    "message": "最新"
+  },
+  "option_relevant": {
+    "message": "関連性が高い"
+  },
+  "option_separate": {
+    "message": "別タブで開く"
+  },
+  "option_small": {
+    "message": "小"
+  },
+  "option_xLarge": {
+    "message": "特大"
+  },
+  "option_xSmall": {
+    "message": "極小"
+  },
+  "optionsPageExportSettingsNote": {
+    "message": "設定ページを使用して設定をエクスポートします"
+  },
+  "optionsPageImportSettingsNote": {
+    "message": "設定ページを使用して設定をインポートします"
+  },
+  "optionsStyle": {
+    "message": "設定画面のスタイル"
+  },
+  "otherPagesOptions": {
+    "message": "その他のページ"
+  },
+  "premiumBlueChecks": {
+    "message": "プレミアムブルーチェック"
+  },
+  "premiumBlueChecksOption_replace": {
+    "message": "Twitter Blueロゴに変更"
+  },
+  "preventNextVideoAutoplay": {
+    "message": "次の動画の自動再生を防ぐ"
+  },
+  "preventNextVideoAutoplayInfo": {
+    "message": "動画はループ再生されます"
+  },
+  "quoteTweets": {
+    "message": "引用ツイート"
+  },
+  "reduceAlgorithmicContentOptions": {
+    "message": "アルゴリズムコンテンツを取り除く"
+  },
+  "reduceEngagementOptions": {
+    "message": "「エンゲージメント」を減らす"
+  },
+  "reducedInteractionMode": {
+    "message": "ツイートの操作バーを非表示"
+  },
+  "reducedInteractionModeInfo": {
+    "message": "ツイートの下にあるアクションバーを非表示（リプライのみで交流する）"
+  },
+  "refreshRequired": {
+    "message": "変更後は再読み込みが必要"
+  },
+  "removeSidebarPanelGradients": {
+    "message": "サイドバーパネルのグラデーションを削除"
+  },
+  "restoreLinkHeadlines": {
+    "message": "Twitterのリンクプレビューを復元"
+  },
+  "restoreOtherInteractionLinks": {
+    "message": "「リツイート」と「いいね」リンクを復元"
+  },
+  "restoreQuoteTweetsLink": {
+    "message": "「引用ツイート」リンクを復元"
+  },
+  "retweets": {
+    "message": "リツイート"
+  },
+  "revertMediaCarousel": {
+    "message": "メディアカルーセルを元に戻す"
+  },
+  "revertProfileTabs": {
+    "message": "プロフィールタブの変更を元に戻す"
+  },
+  "revertTwemoji": {
+    "message": "Twemojiに戻す"
+  },
+  "revertXBranding": {
+    "message": "Twitterのブランド表示を復元"
+  },
+  "saveAndApply": {
+    "message": "保存して適用"
+  },
+  "searchFeatures": {
+    "message": "機能を検索…"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "settingsImportFailed": {
+    "message": "インポートに失敗しました。このブラウザーの設定は変更されていません。もう一度お試しください"
+  },
+  "settingsImported": {
+    "message": "設定がインポートされました"
+  },
+  "settingsNotImported": {
+    "message": "設定はインポートされませんでした"
+  },
+  "sharedTweetsOptions": {
+    "message": "他のユーザーが共有したツイート"
+  },
+  "showBookmarkButtonUnderFocusedTweets": {
+    "message": "ツイートページに表示"
+  },
+  "showPremiumReplyBusiness": {
+    "message": "認証済みビジネスアカウントを表示"
+  },
+  "showPremiumReplyFollowedBy": {
+    "message": "自分をフォローしているアカウントを表示"
+  },
+  "showPremiumReplyFollowersCount": {
+    "message": "フォロワー数が$AMOUNT$人を超えるアカウントを表示",
+    "placeholders": {
+      "AMOUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "showPremiumReplyFollowersCountAmount": {
+    "message": "フォロワー数"
+  },
+  "showPremiumReplyFollowing": {
+    "message": "フォロー中のアカウントを表示"
+  },
+  "showPremiumReplyGovernment": {
+    "message": "認証済み政府機関アカウントを表示"
+  },
+  "showRelevantPeople": {
+    "message": "ツイートページに「おすすめユーザー」を表示"
+  },
+  "sidebar": {
+    "message": "サイドバー"
+  },
+  "sortReplies": {
+    "message": "返信のデフォルトの並べ替え"
+  },
+  "sortRepliesInfo": {
+    "message": "Xのバグにより、「いいね」順で並び替えると返信の順序が崩れます"
+  },
+  "syncSettings": {
+    "message": "このブラウザで設定を同期"
+  },
+  "syncSettingsDisabledInfo": {
+    "message": "同期がオフの間、変更はこのブラウザーにのみ保存されます。同期をオンにすると、このブラウザーの設定が同期済みの設定に置き換えられます"
+  },
+  "themeFollowButtons": {
+    "message": "テーマカラーを使用"
+  },
+  "timelineContentOptions": {
+    "message": "タイムラインのコンテンツ"
+  },
+  "tweetMediaGrid": {
+    "message": "画像をグリッド表示"
+  },
+  "tweakQuoteTweetsPage": {
+    "message": "引用ツイートページをコンパクトにする"
+  },
+  "tweakQuoteTweetsPageInfo": {
+    "message": "引用元ツイートを非表示"
+  },
+  "tweetActionsOptions": {
+    "message": "ツイートの操作"
+  },
+  "tweetPageOptions": {
+    "message": "ツイートページ"
+  },
+  "uiImprovementsOptions": {
+    "message": "UIの改善"
+  },
+  "uiTweaksOptions": {
+    "message": "UIを微調整"
+  },
+  "unblurSensitiveContent": {
+    "message": "センシティブなコンテンツを表示"
+  },
+  "uninvertFollowButtons": {
+    "message": "フォローボタンの反転表示を解除"
+  },
+  "unknownSettings": {
+    "message": "不明な設定: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "unmuteButtonText": {
+    "message": "ミュート解除"
+  },
+  "xFeaturesOptions": {
+    "message": "Xの機能"
+  },
+  "xFixesOptions": {
+    "message": "X の修正"
+  }
+}

@@ -1,0 +1,688 @@
+{
+  "addAddMutedWordMenuItem": {
+    "message": "탐색 메뉴에 \"뮤트할 단어 추가하기\" 추가"
+  },
+  "addFocusedTweetAccountLocation": {
+    "message": "작성자의 계정 위치 표시"
+  },
+  "addUserHoverCardAccountLocation": {
+    "message": "사용자 카드에 계정 위치 표시"
+  },
+  "advancedOptions": {
+    "message": "고급"
+  },
+  "appStoreSubtitle": {
+    "message": "타임라인을 통제하세요"
+  },
+  "appearanceOptions": {
+    "message": "디자인"
+  },
+  "backupAndRestoreOptions": {
+    "message": "백업 및 복원"
+  },
+  "bypassAgeVerification": {
+    "message": "성인 인증 우회하기"
+  },
+  "bypassMediaContextMenu": {
+    "message": "브라우저 컨텍스트 메뉴 사용"
+  },
+  "cleanTweetLinks": {
+    "message": "추적 정보 없이 트윗 링크 복사"
+  },
+  "clearFeatureSearch": {
+    "message": "검색 지우기"
+  },
+  "customTheme": {
+    "message": "사용자 지정 테마 색상"
+  },
+  "customThemeInfo": {
+    "message": "<a>표시 설정</a> 페이지에서 사용자 지정 색상을 선택하세요"
+  },
+  "darkModeTheme": {
+    "message": "다크 모드의 테마"
+  },
+  "debug": {
+    "message": "디버그 모드"
+  },
+  "debugInfo": {
+    "message": "디버그 로깅을 활성화하고 타임라인에서 트윗 디버그 정보를 표시합니다"
+  },
+  "debugLogGetElementStats": {
+    "message": "getElement() 통계 로그 기록"
+  },
+  "debugLogTimelineStats": {
+    "message": "타임라인 통계 로깅"
+  },
+  "defaultFollowingToRecent": {
+    "message": "팔로잉을 기본적으로 \"최신순\"으로 정렬"
+  },
+  "defaultToFollowing": {
+    "message": "기본적으로 팔로잉 사용"
+  },
+  "defaultToLatestSearch": {
+    "message": "검색 시 기본적으로 \"최신\" 탭 사용"
+  },
+  "developerOptions": {
+    "message": "개발자"
+  },
+  "disableHomeTimeline": {
+    "message": "홈 타임라인 비활성화"
+  },
+  "disableHomeTimelineInfo": {
+    "message": "트위터에 너무 많은 시간을 낭비하고 있나요? 홈 타임라인 사용을 방지해 보세요"
+  },
+  "disableTweetTextFormatting": {
+    "message": "트윗에서 볼드체 및 이탤릭체 비활성화"
+  },
+  "disableUsSportFeatures": {
+    "message": "미국 스포츠 기능 비활성화"
+  },
+  "disabled": {
+    "message": "비활성화됨"
+  },
+  "disableVideoLooping": {
+    "message": "동영상 반복 재생 비활성화"
+  },
+  "disableVideoScrolling": {
+    "message": "동영상 스크롤 비활성화"
+  },
+  "disabledHomeTimelineRedirect": {
+    "message": "홈 리디렉션 대상"
+  },
+  "dontUseChirpFont": {
+    "message": "Chirp 글꼴 사용 안 함"
+  },
+  "dropdownMenuFontWeight": {
+    "message": "메뉴에 일반 글꼴 두께 사용"
+  },
+  "enableCustomCss": {
+    "message": "사용자 정의 CSS"
+  },
+  "enabled": {
+    "message": "활성화됨"
+  },
+  "exportSettings": {
+    "message": "내보내기"
+  },
+  "exportSettingsLabel": {
+    "message": "설정 내보내기"
+  },
+  "extensionDescription": {
+    "message": "트위터에 대한 더 많은 제어권을 제공하고 기능을 보완하며 UI를 개선합니다"
+  },
+  "extensionDescriptionShort": {
+    "message": "트위터에 대한 더 많은 제어권을 제공하고 기능을 보완하며 UI를 개선합니다"
+  },
+  "extensionName": {
+    "message": "Control Panel for Twitter"
+  },
+  "extensionNameDisabled": {
+    "message": "Control Panel for Twitter (비활성화됨)"
+  },
+  "fastBlock": {
+    "message": "차단 확인 생략"
+  },
+  "features": {
+    "message": "기능"
+  },
+  "featuresDisabledInfo": {
+    "message": "확장 프로그램을 사용 설정하면 변경사항이 적용됩니다"
+  },
+  "fontSize": {
+    "message": "글꼴 크기"
+  },
+  "fullWidthContent": {
+    "message": "전체 너비 타임라인 콘텐츠"
+  },
+  "fullWidthContentInfo": {
+    "message": "사이드바를 숨기고 타임라인 콘텐츠를 전체 너비로 표시"
+  },
+  "fullWidthMedia": {
+    "message": "전체 너비 미디어 및 카드"
+  },
+  "hideAccountSwitcher": {
+    "message": "계정 전환기"
+  },
+  "hideAdsNav": {
+    "message": "광고"
+  },
+  "hideAiTweets": {
+    "message": "‘AI로 제작됨’ 트윗 숨기기"
+  },
+  "hideArticlesNav": {
+    "message": "아티클"
+  },
+  "hideAllMetrics": {
+    "message": "모두 숨기기"
+  },
+  "hideBookmarkButton": {
+    "message": "북마크 버튼 숨기기"
+  },
+  "hideBookmarkMetrics": {
+    "message": "북마크"
+  },
+  "hideBusinessNav": {
+    "message": "비즈니스"
+  },
+  "hideCalls": {
+    "message": "통화 숨기기"
+  },
+  "hideChatDrawer": {
+    "message": "채팅 드로어"
+  },
+  "hideChatNav": {
+    "message": "채팅"
+  },
+  "hideCommunitiesNav": {
+    "message": "커뮤니티"
+  },
+  "hideComposeTweet": {
+    "message": "기본 트윗 버튼 숨기기"
+  },
+  "hideConnectNav": {
+    "message": "팔로우"
+  },
+  "hideCreatorStudioNav": {
+    "message": "크리에이터 스튜디오"
+  },
+  "hideDiscoverSuggestions": {
+    "message": "\"발견\" 제안 숨기기"
+  },
+  "hideEditImage": {
+    "message": "이미지 수정하기 버튼 숨기기"
+  },
+  "hideExploreNav": {
+    "message": "탐색하기"
+  },
+  "hideExploreNavWithSidebar": {
+    "message": "사이드바 숨김 상태에서 표시"
+  },
+  "hideExplorePageContents": {
+    "message": "탐색하기를 검색에만 사용"
+  },
+  "hideExplorePageContentsInfo": {
+    "message": "검색창 아래의 탭과 콘텐츠 숨기기"
+  },
+  "hideFollowingMenu": {
+    "message": "팔로잉의 \"정렬\" 메뉴 숨기기"
+  },
+  "hideFollowingMetrics": {
+    "message": "팔로잉/팔로워"
+  },
+  "hideForYouTimeline": {
+    "message": "\"추천\" 숨기기"
+  },
+  "hideGrok": {
+    "message": "Grok 숨기기"
+  },
+  "hideGrokTweets": {
+    "message": "Grok 트윗 숨기기"
+  },
+  "hideHistoryNav": {
+    "message": "역사"
+  },
+  "hideInlinePrompts": {
+    "message": "인라인 프롬프트 숨기기"
+  },
+  "hideJobs": {
+    "message": "채용을 숨긴다"
+  },
+  "hideLikeMetrics": {
+    "message": "좋아요"
+  },
+  "hideListRetweets": {
+    "message": "리스트에서 리트윗 숨기기"
+  },
+  "hideListsNav": {
+    "message": "리스트"
+  },
+  "hideLiveBroadcastBar": {
+    "message": "라이브 방송 표시줄 숨기기"
+  },
+  "hideLiveBroadcasts": {
+    "message": "라이브 방송 숨기기"
+  },
+  "hideManageTimelines": {
+    "message": "\"타임라인 관리\" 버튼 숨기기"
+  },
+  "hideMetrics": {
+    "message": "지표 숨기기"
+  },
+  "hideMoney": {
+    "message": "Money 숨기기"
+  },
+  "hideMoreFromThisAuthor": {
+    "message": "\"이 작성자의 더 많은 게시물\" 숨기기"
+  },
+  "hideMoreSlideOutMenuItemsOptions_desktop": {
+    "message": "사용하지 않는 \"더 보기\" 메뉴 항목숨기기 (데스크톱)"
+  },
+  "hideNavigationItemsOptions": {
+    "message": "탐색 항목 숨기기"
+  },
+  "hideNotificationLikes": {
+    "message": "알림에서 좋아요 숨기기"
+  },
+  "hideNotificationRecommendations": {
+    "message": "알림에서 추천 숨기기"
+  },
+  "hideNotificationRetweets": {
+    "message": "알림에서 리트윗 숨기기"
+  },
+  "hideNotifications": {
+    "message": "알림 숨기기"
+  },
+  "hidePaidPartnerships": {
+    "message": "유료 파트너십 트윗 숨기기"
+  },
+  "hidePremiumReplies": {
+    "message": "Premium 파란색 체크 답장 숨기기"
+  },
+  "hidePremiumUpsells": {
+    "message": "Premium 업셀 숨기기"
+  },
+  "hideProfileHeaderMetrics": {
+    "message": "프로필 헤더 메트릭"
+  },
+  "hideProfileRetweets": {
+    "message": "사용자 프로필에서 리트윗 숨기기"
+  },
+  "hideQuoteTweetMetrics": {
+    "message": "인용 트윗"
+  },
+  "hideQuotesFromCount": {
+    "message": "음소거된 사용자 ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "hideReplyMetrics": {
+    "message": "답글"
+  },
+  "hideRetweetMetrics": {
+    "message": "리트윗"
+  },
+  "hideSeeNewTweets": {
+    "message": "새 트윗 팝업 숨기기"
+  },
+  "hideShareTweetButton": {
+    "message": "공유 버튼 숨기기"
+  },
+  "hideSidebarContent": {
+    "message": "사이드바 내용 숨기기"
+  },
+  "hideSortRepliesMenu": {
+    "message": "\"답글 정렬하기\" 메뉴 숨기기"
+  },
+  "hideSpacesNav": {
+    "message": "스페이스 만들기"
+  },
+  "hideSubscriptions": {
+    "message": "구독 숨기기"
+  },
+  "hideSuggestedContentSearch": {
+    "message": "검색에서 추천 콘텐츠 숨기기"
+  },
+  "hideSuggestedContentTimeline": {
+    "message": "추천 콘텐츠 숨기기"
+  },
+  "hideSuggestedFollows": {
+    "message": "추천 팔로우 숨기기"
+  },
+  "hideTimelineTweetBox": {
+    "message": "\"무슨 일이 일어나고 있나요?\" 상자 숨기기"
+  },
+  "hideTodaysNews": {
+    "message": "오늘의 뉴스 숨기기"
+  },
+  "hideUnavailableQuoteTweets": {
+    "message": "볼 수 없거나 뮤트한 트윗 숨기기"
+  },
+  "hideUnusedUiItemsOptions": {
+    "message": "사용하지 않는 UI 항목 숨기기"
+  },
+  "hideVerifiedTabs": {
+    "message": "팔로워의 인증된 탭 숨기기"
+  },
+  "hideViewActivityLinks": {
+    "message": "\"활동 보기\" 링크 숨기기"
+  },
+  "hideViews": {
+    "message": "조회수 숨기기"
+  },
+  "hideWhatsHappening": {
+    "message": "'지금 일어나는 일' 숨기기"
+  },
+  "homeTimelineOptions": {
+    "message": "홈 타임라인"
+  },
+  "importSettings": {
+    "message": "가져오기"
+  },
+  "importSettingsLabel": {
+    "message": "설정 가져오기"
+  },
+  "importSettingsInfo": {
+    "message": "이 브라우저의 설정을 바꿉니다"
+  },
+  "importSettingsSyncedInfo": {
+    "message": "모든 브라우저에서 동기화된 설정을 바꿉니다"
+  },
+  "invalidJsonFile": {
+    "message": "잘못된 JSON 파일: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidSettings": {
+    "message": "잘못된 설정: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "lightModeTheme": {
+    "message": "라이트 모드의 테마"
+  },
+  "mediaOptions": {
+    "message": "미디어"
+  },
+  "mutableQuoteTweets": {
+    "message": "인용 트윗 음소거 활성화"
+  },
+  "mutedTweetsCount": {
+    "message": "음소거된 트윗 ($COUNT$개)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "mutedWords": {
+    "message": "어디서든 단어 뮤트하기"
+  },
+  "mutedWordsInfo": {
+    "message": "특정 단어, 구문 또는 패턴을 포함하는 트윗 숨기기 - 한 줄에 하나씩"
+  },
+  "navBaseFontSize": {
+    "message": "내비게이션에 일반 텍스트 사용"
+  },
+  "navDensity": {
+    "message": "네비게이션 밀도"
+  },
+  "needMoreRoom": {
+    "message": "더 넓은 공간이 필요하세요?"
+  },
+  "noFileSelected": {
+    "message": "선택된 파일 없음"
+  },
+  "noMatchingFeatures": {
+    "message": "일치하는 기능이 없습니다"
+  },
+  "noSettingsObject": {
+    "message": "JSON 파일에서 설정 개체를 찾을 수 없습니다"
+  },
+  "notifications": {
+    "message": "알림"
+  },
+  "openInTabLink": {
+    "message": "탭에서 열기"
+  },
+  "openOptionsPage": {
+    "message": "옵션 페이지 열기"
+  },
+  "option_automatic": {
+    "message": "자동"
+  },
+  "option_badges": {
+    "message": "배지만 숨기기"
+  },
+  "option_comfortable": {
+    "message": "편안한"
+  },
+  "option_compact": {
+    "message": "간략한"
+  },
+  "option_default": {
+    "message": "기본"
+  },
+  "option_dim": {
+    "message": "어둡게"
+  },
+  "option_hide": {
+    "message": "숨기기"
+  },
+  "option_ignore": {
+    "message": "아무것도 하지 않음"
+  },
+  "option_large": {
+    "message": "크게"
+  },
+  "option_legacy": {
+    "message": "기존"
+  },
+  "option_light": {
+    "message": "밝게"
+  },
+  "option_lightsOut": {
+    "message": "완전히 어둡게"
+  },
+  "option_liked": {
+    "message": "마음에 들어요"
+  },
+  "option_mostRecent": {
+    "message": "최신 순서"
+  },
+  "option_popular": {
+    "message": "인기"
+  },
+  "option_recent": {
+    "message": "최근"
+  },
+  "option_relevant": {
+    "message": "관련성"
+  },
+  "option_separate": {
+    "message": "별도의 탭에 표시"
+  },
+  "option_small": {
+    "message": "작게"
+  },
+  "option_xLarge": {
+    "message": "매우 크게"
+  },
+  "option_xSmall": {
+    "message": "매우 작게"
+  },
+  "optionsPageExportSettingsNote": {
+    "message": "옵션 페이지를 사용하여 설정을 내보냅니다"
+  },
+  "optionsPageImportSettingsNote": {
+    "message": "옵션 페이지를 사용하여 설정을 가져옵니다"
+  },
+  "optionsStyle": {
+    "message": "옵션 스타일"
+  },
+  "otherPagesOptions": {
+    "message": "다른 페이지"
+  },
+  "premiumBlueChecks": {
+    "message": "Premium 파란색 체크"
+  },
+  "premiumBlueChecksOption_replace": {
+    "message": "Twitter Blue 로고 사용"
+  },
+  "preventNextVideoAutoplay": {
+    "message": "다음 비디오 자동 재생 방지"
+  },
+  "preventNextVideoAutoplayInfo": {
+    "message": "비디오는 반복 재생됩니다"
+  },
+  "quoteTweets": {
+    "message": "인용 트윗"
+  },
+  "reduceAlgorithmicContentOptions": {
+    "message": "알고리즘 컨텐츠 제거"
+  },
+  "reduceEngagementOptions": {
+    "message": "\"참여\" 줄이기"
+  },
+  "reducedInteractionMode": {
+    "message": "트윗 작업 표시줄 숨기기"
+  },
+  "reducedInteractionModeInfo": {
+    "message": "트윗 아래의 작업 표시줄을 숨김 - 답글이 상호작용의 유일한 수단이 됨"
+  },
+  "refreshRequired": {
+    "message": "변경 후 새로고침 필요"
+  },
+  "removeSidebarPanelGradients": {
+    "message": "사이드바 패널의 그라데이션 제거"
+  },
+  "restoreLinkHeadlines": {
+    "message": "트위터 링크 미리보기 복원"
+  },
+  "restoreOtherInteractionLinks": {
+    "message": "리트윗 및 마음에 들어요 링크 복원"
+  },
+  "restoreQuoteTweetsLink": {
+    "message": "\"트윗 인용\" 링크 복원"
+  },
+  "retweets": {
+    "message": "리트윗"
+  },
+  "revertMediaCarousel": {
+    "message": "미디어 캐러셀 되돌리기"
+  },
+  "revertProfileTabs": {
+    "message": "프로필 탭 변경 사항 되돌리기"
+  },
+  "revertTwemoji": {
+    "message": "Twemoji로 되돌리기"
+  },
+  "revertXBranding": {
+    "message": "Twitter 브랜딩 복원"
+  },
+  "saveAndApply": {
+    "message": "저장하고 적용"
+  },
+  "searchFeatures": {
+    "message": "기능 검색…"
+  },
+  "settings": {
+    "message": "설정"
+  },
+  "settingsImportFailed": {
+    "message": "가져오기에 실패했습니다. 이 브라우저의 설정은 변경되지 않았습니다. 다시 시도해 주세요"
+  },
+  "settingsImported": {
+    "message": "설정을 가져왔습니다"
+  },
+  "settingsNotImported": {
+    "message": "설정을 가져오지 못했습니다"
+  },
+  "sharedTweetsOptions": {
+    "message": "다른 사용자가 공유한 트윗"
+  },
+  "showBookmarkButtonUnderFocusedTweets": {
+    "message": "트윗 페이지에 표시"
+  },
+  "showPremiumReplyBusiness": {
+    "message": "인증된 비즈니스 계정 표시"
+  },
+  "showPremiumReplyFollowedBy": {
+    "message": "나를 팔로우하는 계정 표시"
+  },
+  "showPremiumReplyFollowersCount": {
+    "message": "팔로워 수가 $AMOUNT$명을 초과하는 계정 표시",
+    "placeholders": {
+      "AMOUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "showPremiumReplyFollowersCountAmount": {
+    "message": "팔로워 수"
+  },
+  "showPremiumReplyFollowing": {
+    "message": "내가 팔로우하는 계정 표시"
+  },
+  "showPremiumReplyGovernment": {
+    "message": "인증된 정부 계정 표시"
+  },
+  "showRelevantPeople": {
+    "message": "트윗 페이지에 \"연관된 사람\" 표시"
+  },
+  "sidebar": {
+    "message": "사이드바"
+  },
+  "sortReplies": {
+    "message": "답글의 기본 정렬"
+  },
+  "sortRepliesInfo": {
+    "message": "X의 버그로 인해 '마음에 들어요' 순으로 정렬하면 답글 순서가 깨집니다"
+  },
+  "syncSettings": {
+    "message": "이 브라우저에서 설정 동기화"
+  },
+  "syncSettingsDisabledInfo": {
+    "message": "동기화가 꺼져 있는 동안 변경 사항은 이 브라우저에만 저장됩니다. 동기화를 켜면 이 브라우저의 설정이 동기화된 설정으로 바뀝니다"
+  },
+  "themeFollowButtons": {
+    "message": "테마 색상 사용"
+  },
+  "timelineContentOptions": {
+    "message": "타임라인 콘텐츠"
+  },
+  "tweetMediaGrid": {
+    "message": "이미지를 격자로 표시"
+  },
+  "tweakQuoteTweetsPage": {
+    "message": "인용 트윗 페이지 간소화"
+  },
+  "tweakQuoteTweetsPageInfo": {
+    "message": "인용된 트윗 숨기기"
+  },
+  "tweetActionsOptions": {
+    "message": "트윗 작업"
+  },
+  "tweetPageOptions": {
+    "message": "트윗 페이지"
+  },
+  "uiImprovementsOptions": {
+    "message": "UI 개선"
+  },
+  "uiTweaksOptions": {
+    "message": "UI 조정"
+  },
+  "unblurSensitiveContent": {
+    "message": "민감한 콘텐츠 표시"
+  },
+  "uninvertFollowButtons": {
+    "message": "팔로우 버튼 색상 반전 해제"
+  },
+  "unknownSettings": {
+    "message": "알 수 없는 설정: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "unmuteButtonText": {
+    "message": "음소거 해제"
+  },
+  "xFeaturesOptions": {
+    "message": "X 기능"
+  },
+  "xFixesOptions": {
+    "message": "X 수정 사항"
+  }
+}

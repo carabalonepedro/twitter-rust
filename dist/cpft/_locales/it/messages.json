@@ -1,0 +1,689 @@
+{
+  "addAddMutedWordMenuItem": {
+    "message": "Aggiungi \"Aggiungi parola o frase silenziata\" al menu di navigazione"
+  },
+  "addFocusedTweetAccountLocation": {
+    "message": "Mostra la località dell’account dell’autore"
+  },
+  "addUserHoverCardAccountLocation": {
+    "message": "Mostra la località dell’account nelle schede utente"
+  },
+  "advancedOptions": {
+    "message": "Avanzate"
+  },
+  "appStoreSubtitle": {
+    "message": "La tua timeline, come vuoi tu"
+  },
+  "appearanceOptions": {
+    "message": "Aspetto"
+  },
+  "backupAndRestoreOptions": {
+    "message": "Backup e ripristino"
+  },
+  "bypassAgeVerification": {
+    "message": "Aggira la verifica dell'età"
+  },
+  "bypassMediaContextMenu": {
+    "message": "Usa i menu contestuali del browser"
+  },
+  "cleanTweetLinks": {
+    "message": "Copia i link dei Tweet senza tracciamento"
+  },
+  "clearFeatureSearch": {
+    "message": "Cancella ricerca"
+  },
+  "customTheme": {
+    "message": "Colore tema personalizzato"
+  },
+  "customThemeInfo": {
+    "message": "Scegli un colore personalizzato nella tua pagina delle <a>Impostazioni di Visualizzazione</a>"
+  },
+  "darkModeTheme": {
+    "message": "Tema della modalità scura"
+  },
+  "debug": {
+    "message": "Modalità debug"
+  },
+  "debugInfo": {
+    "message": "Attiva il logging di debug e mostra le info di debug sui tweet nella timeline"
+  },
+  "debugLogGetElementStats": {
+    "message": "Registra le statistiche di getElement()"
+  },
+  "debugLogTimelineStats": {
+    "message": "Log stats timeline"
+  },
+  "defaultFollowingToRecent": {
+    "message": "Ordina Seguiti per \"Più recenti\" di default"
+  },
+  "defaultToFollowing": {
+    "message": "Usa Seguiti di default"
+  },
+  "defaultToLatestSearch": {
+    "message": "Usa \"Recenti\" come sezione di default in Cerca"
+  },
+  "developerOptions": {
+    "message": "Sviluppatore"
+  },
+  "disableHomeTimeline": {
+    "message": "Disabilita la Home"
+  },
+  "disableHomeTimelineInfo": {
+    "message": "Sprechi troppo tempo su Twitter? Prova a rimuovere la Home"
+  },
+  "disableTweetTextFormatting": {
+    "message": "Disabilita il testo in grassetto e corsivo nei tweet"
+  },
+  "disableUsSportFeatures": {
+    "message": "Disattiva le funzionalità degli sport statunitensi"
+  },
+  "disabled": {
+    "message": "Disabilitato"
+  },
+  "disableVideoLooping": {
+    "message": "Disattiva la riproduzione in loop dei video"
+  },
+  "disableVideoScrolling": {
+    "message": "Disattiva lo scorrimento dei video"
+  },
+  "disabledHomeTimelineRedirect": {
+    "message": "Reindirizza la Home a"
+  },
+  "dontUseChirpFont": {
+    "message": "Non usare il font Chirp"
+  },
+  "dropdownMenuFontWeight": {
+    "message": "Usa il peso normale nei menu"
+  },
+  "enableCustomCss": {
+    "message": "CSS personalizzato"
+  },
+  "enabled": {
+    "message": "Abilitato"
+  },
+  "exportSettings": {
+    "message": "Esporta"
+  },
+  "exportSettingsLabel": {
+    "message": "Esporta impostazioni"
+  },
+  "extensionDescription": {
+    "message": "Ti dà più controllo su Twitter, aggiunge fuznioni mancanti e migliora l'interfaccia"
+  },
+  "extensionDescriptionShort": {
+    "message": "Ti dà più controllo su Twitter, aggiunge fuznioni mancanti e migliora l'interfaccia"
+  },
+  "extensionName": {
+    "message": "Control Panel for Twitter"
+  },
+  "extensionNameDisabled": {
+    "message": "Control Panel for Twitter (disabilitato)"
+  },
+  "fastBlock": {
+    "message": "Salta la conferma di blocco"
+  },
+  "features": {
+    "message": "Funzionalità"
+  },
+  "featuresDisabledInfo": {
+    "message": "Le modifiche verranno applicate quando l'estensione sarà attivata"
+  },
+  "fontSize": {
+    "message": "Dimensione del testo"
+  },
+  "fullWidthContent": {
+    "message": "Timeline a larghezza intera"
+  },
+  "fullWidthContentInfo": {
+    "message": "Nascondi la barra laterale e consenti ai contenuti nella timeline di espandersi in larghezza"
+  },
+  "fullWidthMedia": {
+    "message": "Media e schede a larghezza intera"
+  },
+  "hideAccountSwitcher": {
+    "message": "Selettore account"
+  },
+  "hideAdsNav": {
+    "message": "Annunci"
+  },
+  "hideAiTweets": {
+    "message": "Nascondi i tweet “Realizzato con l'AI”"
+  },
+  "hideArticlesNav": {
+    "message": "Articoli"
+  },
+  "hideAllMetrics": {
+    "message": "Nascondi tutte"
+  },
+  "hideBookmarkButton": {
+    "message": "Nascondi il tasto segnalibro"
+  },
+  "hideBookmarkMetrics": {
+    "message": "Segnalibri"
+  },
+  "hideBusinessNav": {
+    "message": "Per le attività"
+  },
+  "hideCalls": {
+    "message": "Nascondi le chiamate"
+  },
+  "hideChatDrawer": {
+    "message": "Cassetto chat"
+  },
+  "hideChatNav": {
+    "message": "Chat"
+  },
+  "hideCommunitiesNav": {
+    "message": "Community"
+  },
+  "hideComposeTweet": {
+    "message": "Nascondi il pulsante Tweet principale"
+  },
+  "hideConnectNav": {
+    "message": "Segui"
+  },
+  "hideCreatorStudioNav": {
+    "message": "Creator Studio"
+  },
+  "hideDiscoverSuggestions": {
+    "message": "Nascondi i suggerimenti \"Scopri\""
+  },
+  "hideEditImage": {
+    "message": "Nascondi i pulsanti Modifica immagine"
+  },
+  "hideExploreNav": {
+    "message": "Esplora"
+  },
+  "hideExploreNavWithSidebar": {
+    "message": "Mostra quando la barra laterale è nascosta"
+  },
+  "hideExplorePageContents": {
+    "message": "Usa Esplora solo per cercare"
+  },
+  "hideExplorePageContentsInfo": {
+    "message": "Nascondi le schede e i contenuti sotto la casella di ricerca"
+  },
+  "hideFollowingMenu": {
+    "message": "Nascondi il menu \"Ordina\" di Seguiti"
+  },
+  "hideFollowingMetrics": {
+    "message": "Seguiti / seguaci"
+  },
+  "hideForYouTimeline": {
+    "message": "Nascondi \"Per te\""
+  },
+  "hideGrok": {
+    "message": "Nascondi Grok"
+  },
+  "hideGrokTweets": {
+    "message": "Nascondi i tweet di Grok"
+  },
+  "hideHistoryNav": {
+    "message": "Storia"
+  },
+  "hideInlinePrompts": {
+    "message": "Nascondi i suggerimenti in linea"
+  },
+  "hideJobs": {
+    "message": "Nascondi Offerte di lavoro"
+  },
+  "hideLikeMetrics": {
+    "message": "Mi piace"
+  },
+  "hideListRetweets": {
+    "message": "Nascondi i Retweet nelle Liste"
+  },
+  "hideListsNav": {
+    "message": "Liste"
+  },
+  "hideLiveBroadcastBar": {
+    "message": "Nascondi la barra di trasmissione in diretta"
+  },
+  "hideLiveBroadcasts": {
+    "message": "Nascondi le trasmissioni in diretta"
+  },
+  "hideManageTimelines": {
+    "message": "Nascondi il pulsante \"Gestisci cronologie\""
+  },
+  "hideMetrics": {
+    "message": "Nascondi statistiche"
+  },
+  "hideMoney": {
+    "message": "Nascondi Money"
+  },
+  "hideMoreFromThisAuthor": {
+    "message": "Nascondi \"Altro di questo autore\""
+  },
+  "hideMoreSlideOutMenuItemsOptions_desktop": {
+    "message": "Nascondi elementi del menu \"Altro\" che non usi"
+  },
+  "hideNavigationItemsOptions": {
+    "message": "Nascondi elementi di navigazione"
+  },
+  "hideNotificationLikes": {
+    "message": "Nascondi Mi piace nelle notifiche"
+  },
+  "hideNotificationRecommendations": {
+    "message": "Nascondi i consigli nelle notifiche"
+  },
+  "hideNotificationRetweets": {
+    "message": "Nascondi i Retweet nelle notifiche"
+  },
+  "hideNotifications": {
+    "message": "Nascondi notifiche"
+  },
+  "hidePaidPartnerships": {
+    "message": "Nascondi i Tweet di partnership a pagamento"
+  },
+  "hidePremiumReplies": {
+    "message": "Nascondi risposte degli utenti verificati Premium"
+  },
+  "hidePremiumUpsells": {
+    "message": "Nascondi promozioni Premium"
+  },
+  "hideProfileHeaderMetrics": {
+    "message": "Metriche dell'intestazione del profilo"
+  },
+  "hideProfileRetweets": {
+    "message": "Nascondi i retweet nei profili"
+  },
+  "hideQuoteTweetMetrics": {
+    "message": "Tweet di citazione"
+  },
+  "hideQuotesFromCount": {
+    "message": "Utenti silenziati ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "hideReplyMetrics": {
+    "message": "Risposte"
+  },
+  "hideRetweetMetrics": {
+    "message": "Retweet"
+  },
+  "hideSeeNewTweets": {
+    "message": "Nascondi il popup dei nuovi tweet"
+  },
+  "hideShareTweetButton": {
+    "message": "Nascondi il tasto Condividi"
+  },
+  "hideSidebarContent": {
+    "message": "Nascondi contenuti della barra laterale"
+  },
+  "hideSortRepliesMenu": {
+    "message": "Nascondi il menu \"Ordina risposte\""
+  },
+  "hideSpacesNav": {
+    "message": "Crea il tuo spazio"
+  },
+  "hideSubscriptions": {
+    "message": "Nascondi Iscrizioni"
+  },
+  "hideSuggestedContentSearch": {
+    "message": "Nascondi i contenuti suggeriti nella Ricerca"
+  },
+  "hideSuggestedContentTimeline": {
+    "message": "Nascondi i contenuti suggeriti"
+  },
+  "hideSuggestedFollows": {
+    "message": "Nascondi i suggerimenti di follow"
+  },
+  "hideTimelineTweetBox": {
+    "message": "Nascondi il riquadro \"Che c’è di nuovo?\""
+  },
+  "hideTodaysNews": {
+    "message": "Nascondi le Notizie del giorno"
+  },
+  "hideUnavailableQuoteTweets": {
+    "message": "Nascondi i tweet non disponibili e silenziati"
+  },
+  "hideUnusedUiItemsOptions": {
+    "message": "Nascondi elementi di interfaccia che non usi"
+  },
+  "hideVerifiedTabs": {
+    "message": "Nascondi la scheda Verificati dei follower"
+  },
+  "hideViewActivityLinks": {
+    "message": "Nascondi i link \"Visualizza attività\""
+  },
+  "hideViews": {
+    "message": "Nascondi il numero di visualizzazioni"
+  },
+  "hideWhatsHappening": {
+    "message": "Nascondi Cosa sta succedendo"
+  },
+  "homeTimelineOptions": {
+    "message": "Home"
+  },
+  "importSettings": {
+    "message": "Importa"
+  },
+  "importSettingsLabel": {
+    "message": "Importa impostazioni"
+  },
+  "importSettingsInfo": {
+    "message": "Sostituisce le impostazioni di questo browser"
+  },
+  "importSettingsSyncedInfo": {
+    "message": "Sostituisce le impostazioni sincronizzate in tutti i browser"
+  },
+  "invalidJsonFile": {
+    "message": "File JSON non valido: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidSettings": {
+    "message": "Impostazioni non valide: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "lightModeTheme": {
+    "message": "Tema della modalità chiara"
+  },
+  "mediaOptions": {
+    "message": "Contenuti multimediali"
+  },
+  "mutableQuoteTweets": {
+    "message": "Abilita silenziamento dei tweet di citazione"
+  },
+  "mutedTweetsCount": {
+    "message": "Tweet silenziati ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "mutedWords": {
+    "message": "Silenzia parole ovunque"
+  },
+  "mutedWordsInfo": {
+    "message": "Nascondi i Tweet contenenti parole, frasi o pattern specifici - uno per riga"
+  },
+  "navBaseFontSize": {
+    "message": "Usa testo normale nella navigazione"
+  },
+  "navDensity": {
+    "message": "Densità navigazione"
+  },
+  "needMoreRoom": {
+    "message": "Ti serve più spazio?"
+  },
+  "noFileSelected": {
+    "message": "Nessun file selezionato"
+  },
+  "noMatchingFeatures": {
+    "message": "Nessuna funzionalità corrispondente"
+  },
+  "noSettingsObject": {
+    "message": "Nessun oggetto di impostazioni trovato nel file JSON"
+  },
+  "notifications": {
+    "message": "Notifiche"
+  },
+  "openInTabLink": {
+    "message": "apri in una scheda"
+  },
+  "openOptionsPage": {
+    "message": "Apri la pagina delle opzioni"
+  },
+  "option_automatic": {
+    "message": "Automatico"
+  },
+  "option_badges": {
+    "message": "Nascondi solo i badge"
+  },
+  "option_comfortable": {
+    "message": "Rilassata"
+  },
+  "option_compact": {
+    "message": "Compatta"
+  },
+  "option_default": {
+    "message": "Predefinito"
+  },
+  "option_dim": {
+    "message": "Luci soffuse"
+  },
+  "option_hide": {
+    "message": "Nascondi"
+  },
+  "option_ignore": {
+    "message": "Non fare nulla"
+  },
+  "option_large": {
+    "message": "Grande"
+  },
+  "option_legacy": {
+    "message": "Classico"
+  },
+  "option_light": {
+    "message": "Chiaro"
+  },
+  "option_lightsOut": {
+    "message": "Luci spente"
+  },
+  "option_liked": {
+    "message": "Mi piace"
+  },
+  "option_mostRecent": {
+    "message": "Più recenti"
+  },
+  "option_popular": {
+    "message": "Popolare"
+  },
+  "option_recent": {
+    "message": "Recenti"
+  },
+  "option_relevant": {
+    "message": "Rilevante"
+  },
+  "option_separate": {
+    "message": "Mostra in scheda separata"
+  },
+  "option_small": {
+    "message": "Piccolo"
+  },
+  "option_xLarge": {
+    "message": "Extralarge"
+  },
+  "option_xSmall": {
+    "message": "Piccolissimo"
+  },
+  "optionsPageExportSettingsNote": {
+    "message": "Usa la pagina delle opzioni per esportare le impostazioni"
+  },
+  "optionsPageImportSettingsNote": {
+    "message": "Usa la pagina delle opzioni per importare le impostazioni"
+  },
+  "optionsStyle": {
+    "message": "Stile delle opzioni"
+  },
+  "otherPagesOptions": {
+    "message": "Altre pagine"
+  },
+  "premiumBlueChecks": {
+    "message": "Spunta blu Premium"
+  },
+  "premiumBlueChecksOption_replace": {
+    "message": "Usa il logo di Twitter Blue"
+  },
+  "preventNextVideoAutoplay": {
+    "message": "Impedisci la riproduzione automatica del prossimo video"
+  },
+  "preventNextVideoAutoplayInfo": {
+    "message": "I video verranno riprodotti in loop invece"
+  },
+  "quoteTweets": {
+    "message": "Tweet di citazione"
+  },
+  "reduceAlgorithmicContentOptions": {
+    "message": "Rimuovi contenuti algoritmici"
+  },
+  "reduceEngagementOptions": {
+    "message": "Riduci \"interazioni\""
+  },
+  "reducedInteractionMode": {
+    "message": "Nascondi le barre delle azioni dei Tweet"
+  },
+  "reducedInteractionModeInfo": {
+    "message": "Nascondi la barra di azione sotto ai tweet: le risposte sono ora l'unico modo per interagire"
+  },
+  "refreshRequired": {
+    "message": "Le modifiche richiedono di ricaricare la pagina"
+  },
+  "removeSidebarPanelGradients": {
+    "message": "Rimuovi le sfumature dai pannelli laterali"
+  },
+  "restoreLinkHeadlines": {
+    "message": "Ripristina le anteprime dei link di Twitter"
+  },
+  "restoreOtherInteractionLinks": {
+    "message": "Ripristina i link di Retweet e Mi piace"
+  },
+  "restoreQuoteTweetsLink": {
+    "message": "Ripristina il link dei Tweet di citazione"
+  },
+  "retweets": {
+    "message": "Retweet"
+  },
+  "revertMediaCarousel": {
+    "message": "Ripristina il carosello multimediale"
+  },
+  "revertProfileTabs": {
+    "message": "Annulla le modifiche alle schede del profilo"
+  },
+  "revertTwemoji": {
+    "message": "Torna a Twemoji"
+  },
+  "revertXBranding": {
+    "message": "Ripristina l'aspetto di Twitter"
+  },
+  "saveAndApply": {
+    "message": "Salva e applica"
+  },
+  "searchFeatures": {
+    "message": "Cerca funzionalità…"
+  },
+  "settings": {
+    "message": "Impostazioni"
+  },
+  "settingsImportFailed": {
+    "message": "Importazione non riuscita. Le impostazioni di questo browser non sono state modificate. Riprova"
+  },
+  "settingsImported": {
+    "message": "Impostazioni importate"
+  },
+  "settingsNotImported": {
+    "message": "Impostazioni non importate"
+  },
+  "sharedTweetsOptions": {
+    "message": "Tweet condivisi da altri utenti"
+  },
+  "showBookmarkButtonUnderFocusedTweets": {
+    "message": "Mostra nelle pagine dei Tweet"
+  },
+  "showPremiumReplyBusiness": {
+    "message": "Mostra account aziendali verificati"
+  },
+  "showPremiumReplyFollowedBy": {
+    "message": "Mostra account che mi seguono"
+  },
+  "showPremiumReplyFollowersCount": {
+    "message": "Mostra account con più di $AMOUNT$ follower",
+    "placeholders": {
+      "AMOUNT": {
+        "content": "$1",
+        "example": "1 milione"
+      }
+    }
+  },
+  "showPremiumReplyFollowersCountAmount": {
+    "message": "Numero di seguaci"
+  },
+  "showPremiumReplyFollowing": {
+    "message": "Mostra account che seguo"
+  },
+  "showPremiumReplyGovernment": {
+    "message": "Mostra account governativi verificati"
+  },
+  "showRelevantPeople": {
+    "message": "Mostra \"Persone rilevanti\" nelle pagine dei Tweet"
+  },
+  "sidebar": {
+    "message": "Barra laterale"
+  },
+  "sortReplies": {
+    "message": "Ordinamento predefinito delle risposte"
+  },
+  "sortRepliesInfo": {
+    "message": "A causa di un bug di X, l'ordinamento per \"Mi piace\" altera l'ordine delle risposte"
+  },
+  "syncSettings": {
+    "message": "Sincronizza le impostazioni in questo browser"
+  },
+  "syncSettingsDisabledInfo": {
+    "message": "Le modifiche rimangono in questo browser quando la sincronizzazione è disattivata. Attivandola, le impostazioni di questo browser vengono sostituite con quelle sincronizzate"
+  },
+  "themeFollowButtons": {
+    "message": "Usa il colore del tema"
+  },
+  "timelineContentOptions": {
+    "message": "Contenuti delle cronologie"
+  },
+  "tweetMediaGrid": {
+    "message": "Mostra le immagini in una griglia"
+  },
+  "tweakQuoteTweetsPage": {
+    "message": "Compatta le pagine dei Tweet di citazione"
+  },
+  "tweakQuoteTweetsPageInfo": {
+    "message": "Nascondi il Tweet citato"
+  },
+  "tweetActionsOptions": {
+    "message": "Azioni sui Tweet"
+  },
+  "tweetPageOptions": {
+    "message": "Pagina del Tweet"
+  },
+  "uiImprovementsOptions": {
+    "message": "Miglioramenti interfaccia"
+  },
+  "uiTweaksOptions": {
+    "message": "Aggiustamenti interfaccia"
+  },
+  "unblurSensitiveContent": {
+    "message": "Mostra contenuti sensibili"
+  },
+  "uninvertFollowButtons": {
+    "message": "Annulla inversione tasti Segui"
+  },
+  "unknownSettings": {
+    "message": "Impostazioni sconosciute: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "unmuteButtonText": {
+    "message": "Riattiva"
+  },
+  "xFeaturesOptions": {
+    "message": "Funzionalità di X"
+  },
+  "xFixesOptions": {
+    "message": "Anti-X"
+  }
+}

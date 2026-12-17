@@ -1,0 +1,714 @@
+{
+  "addAddMutedWordMenuItem": {
+    "message": "Add \"Add muted word\" to the navigation menu"
+  },
+  "addFocusedTweetAccountLocation": {
+    "message": "Show author’s account location"
+  },
+  "addUserHoverCardAccountLocation": {
+    "message": "Show account location in user cards"
+  },
+  "advancedOptions": {
+    "message": "Advanced"
+  },
+  "appStoreSubtitle": {
+    "description": "<= 30 characters",
+    "message": "Take control of your timeline"
+  },
+  "appearanceOptions": {
+    "message": "Appearance"
+  },
+  "backupAndRestoreOptions": {
+    "message": "Backup & restore"
+  },
+  "bypassAgeVerification": {
+    "message": "Bypass age verification"
+  },
+  "bypassMediaContextMenu": {
+    "message": "Use browser context menus"
+  },
+  "cleanTweetLinks": {
+    "message": "Copy clean Tweet links"
+  },
+  "clearFeatureSearch": {
+    "message": "Clear search"
+  },
+  "customTheme": {
+    "message": "Custom theme colour"
+  },
+  "customThemeInfo": {
+    "message": "Pick a custom colour in your <a>Display settings</a> page"
+  },
+  "darkModeTheme": {
+    "message": "Dark mode theme"
+  },
+  "debug": {
+    "message": "Debug mode"
+  },
+  "debugInfo": {
+    "message": "Enables debug logging and displays Tweet debug info in the timeline"
+  },
+  "debugLogGetElementStats": {
+    "message": "Log getElement() stats"
+  },
+  "debugLogTimelineStats": {
+    "message": "Log timeline stats"
+  },
+  "defaultFollowingToRecent": {
+    "message": "Sort Following by \"Recent\" by default"
+  },
+  "defaultToFollowing": {
+    "message": "Use Following by default"
+  },
+  "defaultToLatestSearch": {
+    "message": "Default to \"Latest\" tab in Search"
+  },
+  "developerOptions": {
+    "message": "Developer"
+  },
+  "disableHomeTimeline": {
+    "message": "Disable the Home timeline"
+  },
+  "disableHomeTimelineInfo": {
+    "message": "Find yourself wasting too much time on Twitter? Try preventing use of the home timeline"
+  },
+  "disableTweetTextFormatting": {
+    "message": "Disable bold and italic text in Tweets"
+  },
+  "disableUsSportFeatures": {
+    "message": "Disable US sports features"
+  },
+  "disabled": {
+    "message": "Disabled"
+  },
+  "disableVideoLooping": {
+    "message": "Disable video looping"
+  },
+  "disableVideoScrolling": {
+    "message": "Disable video scrolling"
+  },
+  "disabledHomeTimelineRedirect": {
+    "message": "Redirect Home to"
+  },
+  "dontUseChirpFont": {
+    "message": "Don't use the Chirp font"
+  },
+  "dropdownMenuFontWeight": {
+    "message": "Use normal menu font weight"
+  },
+  "enableCustomCss": {
+    "message": "Custom CSS"
+  },
+  "enabled": {
+    "message": "Enabled"
+  },
+  "exportSettings": {
+    "message": "Export"
+  },
+  "exportSettingsLabel": {
+    "message": "Export settings"
+  },
+  "extensionDescription": {
+    "description": "<= 132 characters",
+    "message": "Gives you more control over Twitter and adds missing features and UI improvements"
+  },
+  "extensionDescriptionShort": {
+    "description": "<= 112 characters",
+    "message": "Gives you more control over Twitter and adds missing features and UI improvements"
+  },
+  "extensionName": {
+    "message": "Control Panel for Twitter"
+  },
+  "extensionNameDisabled": {
+    "message": "Control Panel for Twitter (disabled)"
+  },
+  "fastBlock": {
+    "message": "Skip block confirmation"
+  },
+  "features": {
+    "message": "Features"
+  },
+  "featuresDisabledInfo": {
+    "message": "Your changes will apply when the extension is enabled"
+  },
+  "fontSize": {
+    "message": "Font size"
+  },
+  "fullWidthContent": {
+    "message": "Full-width timeline content"
+  },
+  "fullWidthContentInfo": {
+    "message": "Hide the sidebar and let timeline content go full-width"
+  },
+  "fullWidthMedia": {
+    "message": "Full-width media & cards"
+  },
+  "hideAccountSwitcher": {
+    "message": "Account switcher"
+  },
+  "hideAdsNav": {
+    "message": "Ads"
+  },
+  "hideAiTweets": {
+    "message": "Hide \"Made with AI\" Tweets"
+  },
+  "hideArticlesNav": {
+    "message": "Articles"
+  },
+  "hideAllMetrics": {
+    "message": "Hide all"
+  },
+  "hideBookmarkButton": {
+    "message": "Hide Bookmark button"
+  },
+  "hideBookmarkMetrics": {
+    "message": "Bookmarks"
+  },
+  "hideBusinessNav": {
+    "message": "Business"
+  },
+  "hideCalls": {
+    "message": "Hide Calls"
+  },
+  "hideChatDrawer": {
+    "message": "Chat drawer"
+  },
+  "hideChatNav": {
+    "message": "Chat"
+  },
+  "hideCommunitiesNav": {
+    "message": "Communities"
+  },
+  "hideComposeTweet": {
+    "message": "Hide main Tweet button"
+  },
+  "hideConnectNav": {
+    "message": "Follow"
+  },
+  "hideCreatorStudioNav": {
+    "message": "Creator Studio"
+  },
+  "hideDiscoverSuggestions": {
+    "message": "Hide \"Discover\" suggestions"
+  },
+  "hideEditImage": {
+    "message": "Hide Edit image buttons"
+  },
+  "hideExploreNav": {
+    "message": "Explore"
+  },
+  "hideExploreNavWithSidebar": {
+    "message": "Show when sidebar is hidden"
+  },
+  "hideExplorePageContents": {
+    "message": "Use Explore for search only"
+  },
+  "hideExplorePageContentsInfo": {
+    "message": "Hide the tabs and content below the search box"
+  },
+  "hideFollowingMenu": {
+    "message": "Hide the Following \"Sort by\" menu"
+  },
+  "hideFollowingMetrics": {
+    "message": "Following / followers"
+  },
+  "hideForYouTimeline": {
+    "message": "Hide \"For you\""
+  },
+  "hideGrok": {
+    "message": "Hide Grok"
+  },
+  "hideGrokTweets": {
+    "message": "Hide Grok Tweets"
+  },
+  "hideHistoryNav": {
+    "message": "History"
+  },
+  "hideInlinePrompts": {
+    "message": "Hide inline prompts"
+  },
+  "hideJobs": {
+    "message": "Hide Jobs"
+  },
+  "hideLikeMetrics": {
+    "message": "Likes"
+  },
+  "hideListRetweets": {
+    "message": "Hide Retweets in Lists"
+  },
+  "hideListsNav": {
+    "message": "Lists"
+  },
+  "hideLiveBroadcastBar": {
+    "message": "Hide Live broadcast bar"
+  },
+  "hideLiveBroadcasts": {
+    "message": "Hide Live broadcasts"
+  },
+  "hideManageTimelines": {
+    "message": "Hide \"Manage timelines\" button"
+  },
+  "hideMetrics": {
+    "message": "Hide metrics"
+  },
+  "hideMoney": {
+    "message": "Hide Money"
+  },
+  "hideMoreFromThisAuthor": {
+    "message": "Hide \"More From This Author\""
+  },
+  "hideMoreSlideOutMenuItemsOptions_desktop": {
+    "message": "Hide \"More\" menu items you don't use"
+  },
+  "hideNavigationItemsOptions": {
+    "message": "Hide navigation items"
+  },
+  "hideNotificationLikes": {
+    "message": "Hide Likes in Notifications"
+  },
+  "hideNotificationRecommendations": {
+    "message": "Hide Recommendations in Notifications"
+  },
+  "hideNotificationRetweets": {
+    "message": "Hide Retweets in Notifications"
+  },
+  "hideNotifications": {
+    "message": "Hide notifications"
+  },
+  "hidePaidPartnerships": {
+    "message": "Hide paid partnership Tweets"
+  },
+  "hidePremiumReplies": {
+    "message": "Hide Premium blue check replies"
+  },
+  "hidePremiumUpsells": {
+    "message": "Hide Premium upsells"
+  },
+  "hideProfileHeaderMetrics": {
+    "message": "Profile header metrics"
+  },
+  "hideProfileRetweets": {
+    "message": "Hide Retweets in user profiles"
+  },
+  "hideQuoteTweetMetrics": {
+    "message": "Quote Tweets"
+  },
+  "hideQuotesFromCount": {
+    "message": "Muted users ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "hideReplyMetrics": {
+    "message": "Replies"
+  },
+  "hideRetweetMetrics": {
+    "message": "Retweets"
+  },
+  "hideSeeNewTweets": {
+    "message": "Hide new Tweets popup"
+  },
+  "hideShareTweetButton": {
+    "message": "Hide Share button"
+  },
+  "hideSidebarContent": {
+    "message": "Hide sidebar contents"
+  },
+  "hideSortRepliesMenu": {
+    "message": "Hide \"Sort replies\" menu"
+  },
+  "hideSpacesNav": {
+    "message": "Create your Space"
+  },
+  "hideSubscriptions": {
+    "message": "Hide Subscriptions"
+  },
+  "hideSuggestedContentSearch": {
+    "message": "Hide suggested content in Search"
+  },
+  "hideSuggestedContentTimeline": {
+    "message": "Hide suggested content"
+  },
+  "hideSuggestedFollows": {
+    "message": "Hide suggested follows"
+  },
+  "hideTimelineTweetBox": {
+    "message": "Hide \"What’s happening?\" box"
+  },
+  "hideTodaysNews": {
+    "message": "Hide Today's News"
+  },
+  "hideUnavailableQuoteTweets": {
+    "message": "Hide unavailable and muted Tweets"
+  },
+  "hideUnusedUiItemsOptions": {
+    "message": "Hide UI items you don't use"
+  },
+  "hideVerifiedTabs": {
+    "message": "Hide Verified Followers tab"
+  },
+  "hideViewActivityLinks": {
+    "message": "Hide \"View activity\" links"
+  },
+  "hideViews": {
+    "message": "Hide view counts"
+  },
+  "hideWhatsHappening": {
+    "message": "Hide What's happening"
+  },
+  "homeTimelineOptions": {
+    "message": "Home timeline"
+  },
+  "importSettings": {
+    "message": "Import"
+  },
+  "importSettingsLabel": {
+    "message": "Import settings"
+  },
+  "importSettingsInfo": {
+    "message": "Replaces this browser's settings"
+  },
+  "importSettingsSyncedInfo": {
+    "message": "Replaces your synced settings across browsers"
+  },
+  "invalidJsonFile": {
+    "message": "Invalid JSON file: $ERROR$",
+    "placeholders": {
+      "ERROR": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidSettings": {
+    "message": "Invalid settings: $KEYS$",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidSettingsSchemaVersion": {
+    "message": "Missing or invalid settings format version. Select a settings export created using Export settings"
+  },
+  "lightModeTheme": {
+    "message": "Light mode theme"
+  },
+  "mediaOptions": {
+    "message": "Media"
+  },
+  "mutableQuoteTweets": {
+    "message": "Enable muting of Quote Tweets"
+  },
+  "mutedTweetsCount": {
+    "message": "Muted Tweets ($COUNT$)",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "mutedWords": {
+    "message": "Mute words anywhere"
+  },
+  "mutedWordsInfo": {
+    "message": "Hide Tweets containing specific words, phrases, or patterns - one per line"
+  },
+  "navBaseFontSize": {
+    "message": "Use normal navigation text"
+  },
+  "navDensity": {
+    "message": "Navigation density"
+  },
+  "needMoreRoom": {
+    "message": "Need more room?"
+  },
+  "newerSettingsSchemaVersion": {
+    "message": "This settings export uses a newer format. Only settings supported by this version of Control Panel for Twitter can be imported"
+  },
+  "noFileSelected": {
+    "message": "No file selected"
+  },
+  "noMatchingFeatures": {
+    "message": "No matching features"
+  },
+  "noSettingsObject": {
+    "message": "No settings object found in JSON file"
+  },
+  "notifications": {
+    "message": "Notifications"
+  },
+  "openInTabLink": {
+    "message": "open in a tab"
+  },
+  "openOptionsPage": {
+    "message": "Open the options page"
+  },
+  "option_automatic": {
+    "message": "Automatic"
+  },
+  "option_badges": {
+    "message": "Hide badges only"
+  },
+  "option_comfortable": {
+    "message": "Comfortable"
+  },
+  "option_compact": {
+    "message": "Compact"
+  },
+  "option_default": {
+    "message": "Default"
+  },
+  "option_dim": {
+    "message": "Dim"
+  },
+  "option_hide": {
+    "description": "Option for hiding things",
+    "message": "Hide"
+  },
+  "option_ignore": {
+    "description": "Option for not changing existing Twitter functionality - we don't use 'Ignore' for this in English as it could be mistaken to mean 'Hide'",
+    "message": "Do nothing"
+  },
+  "option_large": {
+    "message": "Large"
+  },
+  "option_legacy": {
+    "message": "Legacy"
+  },
+  "option_light": {
+    "message": "Light"
+  },
+  "option_lightsOut": {
+    "message": "Lights out"
+  },
+  "option_liked": {
+    "message": "Likes"
+  },
+  "option_mostRecent": {
+    "message": "Most recent"
+  },
+  "option_popular": {
+    "message": "Popular"
+  },
+  "option_recent": {
+    "message": "Recent"
+  },
+  "option_relevant": {
+    "message": "Relevant"
+  },
+  "option_separate": {
+    "description": "Option for showing Retweets or Quote Tweets in a separate tab from the main timeline",
+    "message": "Show in separate tab"
+  },
+  "option_small": {
+    "message": "Small"
+  },
+  "option_xLarge": {
+    "message": "Extra large"
+  },
+  "option_xSmall": {
+    "message": "Extra small"
+  },
+  "optionsPageExportSettingsNote": {
+    "message": "Use the options page to export settings"
+  },
+  "optionsPageImportSettingsNote": {
+    "message": "Use the options page to import settings"
+  },
+  "optionsStyle": {
+    "message": "Options style"
+  },
+  "otherPagesOptions": {
+    "message": "Other pages"
+  },
+  "premiumBlueChecks": {
+    "message": "Premium blue checks"
+  },
+  "premiumBlueChecksOption_replace": {
+    "message": "Use Twitter Blue logo"
+  },
+  "preventNextVideoAutoplay": {
+    "message": "Prevent next video autoplaying"
+  },
+  "preventNextVideoAutoplayInfo": {
+    "message": "Videos will loop instead"
+  },
+  "quoteTweets": {
+    "message": "Quote Tweets"
+  },
+  "reduceAlgorithmicContentOptions": {
+    "message": "Remove algorithmic content"
+  },
+  "reduceEngagementOptions": {
+    "message": "Reduce \"engagement\""
+  },
+  "reducedInteractionMode": {
+    "message": "Hide Tweet action bars"
+  },
+  "reducedInteractionModeInfo": {
+    "message": "Hide the action bar under Tweets – replies are now the only means of interacting"
+  },
+  "refreshRequired": {
+    "message": "Changes require a refresh"
+  },
+  "removeSidebarPanelGradients": {
+    "message": "Remove sidebar panel gradients"
+  },
+  "restoreLinkHeadlines": {
+    "message": "Restore Twitter link previews"
+  },
+  "restoreOtherInteractionLinks": {
+    "message": "Restore Retweets and Likes links"
+  },
+  "restoreQuoteTweetsLink": {
+    "message": "Restore Quote Tweets link"
+  },
+  "retweets": {
+    "message": "Retweets"
+  },
+  "revertMediaCarousel": {
+    "message": "Revert media carousel"
+  },
+  "revertProfileTabs": {
+    "message": "Revert profile tab changes"
+  },
+  "revertTwemoji": {
+    "message": "Revert to Twemoji"
+  },
+  "revertXBranding": {
+    "message": "Restore Twitter branding"
+  },
+  "saveAndApply": {
+    "message": "Save and apply"
+  },
+  "searchFeatures": {
+    "message": "Search features…"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "settingsExportFailed": {
+    "message": "Settings could not be exported. Please try again."
+  },
+  "settingsExtensionMismatch": {
+    "message": "This settings file is not for this extension. Select a settings export created by this extension."
+  },
+  "settingsImportFailed": {
+    "message": "Import failed. Your settings in this browser have not been changed. Please try again"
+  },
+  "settingsImported": {
+    "message": "Settings imported"
+  },
+  "settingsMigrationFailed": {
+    "message": "This settings file could not be converted to the current format. No settings were changed."
+  },
+  "settingsNotImported": {
+    "message": "Settings not imported"
+  },
+  "sharedTweetsOptions": {
+    "message": "Tweets shared by other users"
+  },
+  "showBookmarkButtonUnderFocusedTweets": {
+    "message": "Show on Tweet pages"
+  },
+  "showPremiumReplyBusiness": {
+    "message": "Show verified Business accounts"
+  },
+  "showPremiumReplyFollowedBy": {
+    "message": "Show accounts which follow me"
+  },
+  "showPremiumReplyFollowersCount": {
+    "message": "Show accounts with over $AMOUNT$ followers",
+    "placeholders": {
+      "AMOUNT": {
+        "content": "$1",
+        "example": "1 million"
+      }
+    }
+  },
+  "showPremiumReplyFollowersCountAmount": {
+    "message": "Number of followers"
+  },
+  "showPremiumReplyFollowing": {
+    "message": "Show accounts I follow"
+  },
+  "showPremiumReplyGovernment": {
+    "message": "Show verified Government accounts"
+  },
+  "showRelevantPeople": {
+    "message": "Show \"Relevant people\" on Tweet pages"
+  },
+  "sidebar": {
+    "message": "Sidebar"
+  },
+  "sortReplies": {
+    "message": "Default sorting of replies"
+  },
+  "sortRepliesInfo": {
+    "message": "Sorting by Likes breaks reply ordering due to an X bug"
+  },
+  "syncSettings": {
+    "message": "Sync settings in this browser"
+  },
+  "syncSettingsDisabledInfo": {
+    "message": "Changes stay on this browser while sync is off. Turning it on replaces this browser's settings with your synced settings"
+  },
+  "themeFollowButtons": {
+    "message": "Use theme colour"
+  },
+  "timelineContentOptions": {
+    "message": "Timeline content"
+  },
+  "tweetMediaGrid": {
+    "message": "Show images in a grid"
+  },
+  "tweakQuoteTweetsPage": {
+    "message": "Compact Quote Tweets pages"
+  },
+  "tweakQuoteTweetsPageInfo": {
+    "message": "Hide the quoted Tweet"
+  },
+  "tweetActionsOptions": {
+    "message": "Tweet actions"
+  },
+  "tweetPageOptions": {
+    "message": "Tweet page"
+  },
+  "uiImprovementsOptions": {
+    "message": "UI improvements"
+  },
+  "uiTweaksOptions": {
+    "message": "UI tweaks"
+  },
+  "unblurSensitiveContent": {
+    "message": "Show sensitive content"
+  },
+  "uninvertFollowButtons": {
+    "message": "Uninvert Follow buttons"
+  },
+  "unknownSettings": {
+    "message": "This file contains settings this version does not recognise: $KEYS$. Update the extension before importing it.",
+    "placeholders": {
+      "KEYS": {
+        "content": "$1"
+      }
+    }
+  },
+  "unmuteButtonText": {
+    "description": "Button used in the options page to unmute a muted Quote Tweet",
+    "message": "Unmute"
+  },
+  "unsupportedSettingsSchemaVersion": {
+    "message": "This settings file uses an unsupported format. Update the extension and try again."
+  },
+  "xFeaturesOptions": {
+    "message": "X features"
+  },
+  "xFixesOptions": {
+    "message": "X fixes"
+  }
+}

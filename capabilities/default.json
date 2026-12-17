@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Allow Control Panel options window to invoke Tauri storage commands",
+  "windows": ["cpft-options"],
+  "permissions": ["core:default"]
+}
