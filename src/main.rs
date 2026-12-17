@@ -7,9 +7,12 @@ mod warp_config;
 
 use anyhow::Result;
 use std::net::SocketAddr;
-use tauri::menu::{Menu, MenuItem, Submenu};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tracing::{error, info};
+
+struct ProxyArg(String);
 
 async fn boot_warp_proxy() -> Result<SocketAddr> {
     let cfg = warp_config::load_or_register().await?;
@@ -18,7 +21,7 @@ async fn boot_warp_proxy() -> Result<SocketAddr> {
     Ok(addr)
 }
 
-fn open_cpft_options(app: &AppHandle) {
+fn open_cpft_options_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("cpft-options") {
         let _ = win.show();
         let _ = win.unminimize();
@@ -26,15 +29,30 @@ fn open_cpft_options(app: &AppHandle) {
         return;
     }
 
-    let _ = WebviewWindowBuilder::new(
+    let proxy_arg = app.state::<ProxyArg>().0.clone();
+    let mut builder = WebviewWindowBuilder::new(
         app,
         "cpft-options",
         WebviewUrl::App("cpft/options.html".into()),
     )
-    .title("Control Panel for Twitter - Configurações")
+    .title("Control Panel for Twitter")
     .inner_size(740.0, 800.0)
-    .resizable(true)
-    .build();
+    .resizable(true);
+
+    // Must match main window's WebView2 additional_browser_args to share the same WebView2 environment
+    #[cfg(windows)]
+    {
+        builder = builder.additional_browser_args(&proxy_arg);
+    }
+
+    if let Err(e) = builder.build() {
+        error!("Failed to open Control Panel options window: {:#}", e);
+    }
+}
+
+#[tauri::command]
+fn cpft_open_options(app: AppHandle) {
+    open_cpft_options_window(&app);
 }
 
 fn main() {
@@ -103,21 +121,26 @@ fn main() {
 
     let cpft_state = cpft::CpftState::load();
     let initial_cpft_config = cpft_state.snapshot();
+    let proxy_arg_for_window = proxy_arg.clone();
 
     tauri::Builder::default()
         .manage(cpft_state)
+        .manage(ProxyArg(proxy_arg))
         .invoke_handler(tauri::generate_handler![
             cpft::cpft_storage_get,
             cpft::cpft_storage_set,
             cpft::cpft_storage_remove,
+            cpft_open_options,
         ])
         .setup(move |app| {
+            // System tray menu (no ugly top menu bar on the window)
+            let focus_i = MenuItem::with_id(app, "focus", "Abrir X", true, None::<&str>)?;
             let cpft_open_i = MenuItem::with_id(
                 app,
                 "cpft-open",
-                "Configurações do Control Panel...",
+                "Control Panel (Ctrl+,)",
                 true,
-                Some("CmdOrCtrl+,"),
+                None::<&str>,
             )?;
             let cpft_toggle_i = MenuItem::with_id(
                 app,
@@ -126,51 +149,72 @@ fn main() {
                 true,
                 None::<&str>,
             )?;
-            let cpft_menu = Submenu::with_items(
+            let reload_i = MenuItem::with_id(app, "reload", "Recarregar X", true, None::<&str>)?;
+            let quit_i = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
+            let tray_menu = Menu::with_items(
                 app,
-                "Control Panel",
-                true,
-                &[&cpft_open_i, &cpft_toggle_i],
+                &[&focus_i, &cpft_open_i, &cpft_toggle_i, &reload_i, &quit_i],
             )?;
 
-            let reload_i = MenuItem::with_id(app, "nav-reload", "Recarregar X", true, Some("F5"))?;
-            let home_i = MenuItem::with_id(app, "nav-home", "Página Inicial", true, None::<&str>)?;
-            let nav_menu = Submenu::with_items(app, "Navegação", true, &[&home_i, &reload_i])?;
-
-            let menu = Menu::with_items(app, &[&cpft_menu, &nav_menu])?;
-            app.set_menu(menu)?;
-
-            app.on_menu_event(|app, event| match event.id.as_ref() {
-                "cpft-open" => open_cpft_options(app),
-                "cpft-toggle" => {
-                    let state = app.state::<cpft::CpftState>();
-                    let enabled = state.toggle_enabled(app);
-                    info!("Control Panel for Twitter enabled={}", enabled);
-                }
-                "nav-reload" => {
-                    if let Some(win) = app.get_webview_window("main") {
-                        let _ = win.eval("window.location.reload()");
+            let mut tray_builder = TrayIconBuilder::new()
+                .menu(&tray_menu)
+                .tooltip("X (Cloudflare WARP)")
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "focus" => {
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
                     }
-                }
-                "nav-home" => {
-                    if let Some(win) = app.get_webview_window("main") {
-                        let _ = win.eval("window.location.href = 'https://x.com/home'");
+                    "cpft-open" => open_cpft_options_window(app),
+                    "cpft-toggle" => {
+                        let state: State<'_, cpft::CpftState> = app.state();
+                        let enabled = state.toggle_enabled(app);
+                        info!("Control Panel for Twitter enabled={}", enabled);
                     }
-                }
-                _ => {}
-            });
+                    "reload" => {
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.eval("window.location.reload()");
+                        }
+                    }
+                    "quit" => {
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        if let Some(win) = tray.app_handle().get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon().cloned() {
+                tray_builder = tray_builder.icon(icon);
+            }
+            let _tray = tray_builder.build(app)?;
 
             let init_script = cpft::build_init_script(&initial_cpft_config);
             let url = WebviewUrl::External("https://x.com".parse().unwrap());
             let mut builder = WebviewWindowBuilder::new(app, "main", url)
-                .title("Twitter / X (Cloudflare WARP + Control Panel)")
+                .title("X")
                 .inner_size(1280.0, 860.0)
                 .resizable(true)
                 .initialization_script(&init_script);
 
             #[cfg(windows)]
             {
-                builder = builder.additional_browser_args(&proxy_arg);
+                builder = builder.additional_browser_args(&proxy_arg_for_window);
             }
 
             builder.build()?;

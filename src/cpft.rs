@@ -25,7 +25,7 @@ impl CpftState {
         };
 
         if !map.contains_key("enabled") {
-            map.insert("enabled".to_string(), Value::Bool(true));
+            map.insert("enabled".to_string(), Value::Bool(false));
         }
         if !map.contains_key("settings") {
             map.insert("settings".to_string(), Value::Object(Map::new()));
@@ -108,7 +108,7 @@ pub fn push_config_to_main_window(app: &AppHandle, full_config: &Value) {
 
 pub fn build_init_script(initial_config: &Value) -> String {
     let filtered = page_script_config(initial_config);
-    let json = serde_json::to_string(&filtered).unwrap_or_else(|_| r#"{"enabled":true,"settings":{}}"#.to_string());
+    let json = serde_json::to_string(&filtered).unwrap_or_else(|_| r#"{"enabled":false,"settings":{}}"#.to_string());
 
     format!(
         r#"(function() {{
@@ -116,6 +116,16 @@ pub fn build_init_script(initial_config: &Value) -> String {
   if (!/(^|\.)(x|twitter)\.com$/i.test(host)) return;
   if (window.__cpftBootstrapped) return;
   window.__cpftBootstrapped = true;
+
+  // Ctrl+, shortcut to open Control Panel for Twitter settings without a top menu bar
+  window.addEventListener('keydown', function(e) {{
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === ',') {{
+      e.preventDefault();
+      if (window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === 'function') {{
+        window.__TAURI_INTERNALS__.invoke('cpft_open_options').catch(function() {{}});
+      }}
+    }}
+  }}, true);
 
   let currentConfig = {json};
   let channel = null;

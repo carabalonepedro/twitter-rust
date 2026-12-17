@@ -1,6 +1,6 @@
 [package]
 name = "twitter-rust"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 description = "Twitter/X desktop launcher routed through userspace Cloudflare WARP"
 
@@ -8,7 +8,7 @@ description = "Twitter/X desktop launcher routed through userspace Cloudflare WA
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 tokio = { version = "1", features = ["full"] }
 boringtun = "0.7"
 smoltcp = { version = "0.14", default-features = false, features = [
