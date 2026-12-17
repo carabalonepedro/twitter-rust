@@ -1,24 +1,31 @@
-# Twitter WARP (`twitter-rust`)
+# Twitter / X WARP Launcher (`twitter-rust`)
 
-Launcher desktop em **Rust + Tauri v2** para abrir o Twitter/X (`https://x.com`) roteado exclusivamente através de um túnel **Cloudflare WARP em userspace** (`boringtun` + `smoltcp`).
+> **Disclaimer:** This is an independent, unofficial open-source desktop wrapper. It is not affiliated with, endorsed by, or associated with X Corp., Cloudflare, Inc., or the Control Panel for Twitter project. All trademarks belong to their respective owners.
 
-## Como funciona
-- **Zero impacto na rede do Windows:** não cria adaptador virtual, não altera rotas nem DNS do sistema e não pede privilégio de Administrador. Ideal para usar sem interferir em sistemas/VPNs de trabalho.
-- **Auto-registro WARP:** na primeira execução, registra automaticamente uma chave gratuita na API da Cloudflare WARP e salva localmente em `%APPDATA%\pedro\twitter-rust\config\warp_config.json`.
-- **DNS interno:** resolve DNS via `1.1.1.1:53` por dentro do túnel WireGuard, ignorando bloqueios de DNS/SNI/rota da provedora.
-- **Proxy isolado:** sobe um proxy HTTP CONNECT em `127.0.0.1:<porta-livre>` usado apenas pela janela WebView2 do app.
+Desktop launcher for X (`https://x.com`) built with **Rust + Tauri v2**, routing **only** this app window through a **userspace Cloudflare WARP WireGuard tunnel** (`boringtun` + `smoltcp`) — with **zero changes to Windows network adapters, routing tables, DNS, or corporate VPNs (e.g. Tailscale)**.
+
+## Features
+- **Userspace WireGuard (`boringtun` + `smoltcp`):** no virtual NIC, no admin privileges required, zero impact on the rest of your system.
+- **Automatic WARP registration & endpoint failover:** registers a free local WARP key on first launch (stored locally in `%APPDATA%`) and automatically fails over across official Cloudflare WARP endpoints/ports (`2408`, `4500`, `500`, `1701`).
+- **Internal DNS over tunnel:** resolves DNS via `1.1.1.1:53` / `1.0.0.1:53` inside the WireGuard tunnel, bypassing ISP DNS/SNI/routing issues.
+- **Embedded Control Panel for Twitter (v4.99.9):** disabled by default; press **`Ctrl+,`** (or right-click the tray icon -> **Control Panel**) to open the full settings UI and customize X live.
+- **Clean window:** no top menu bar, system tray icon, standalone Windows `.exe`.
 
 ## Download
-Baixe o executável standalone `twitter-rust.exe` na aba **Releases** deste repositório — não precisa instalar nada, basta executar em qualquer Windows 10/11.
+Download the standalone `twitter-rust.exe` from the **Releases** page (Windows 10/11 with WebView2).
 
-## Build local
+## Build from source
 ```powershell
-# Testar túnel WARP via CLI
+# Self-test WARP tunnel & x.com connectivity via CLI
 cargo run -- --test-warp
 
-# Rodar em modo dev
+# Run in dev mode
 cargo run
 
-# Compilar executável release
+# Build optimized standalone executable
 cargo build --release
 ```
+
+## License & Credits
+- Licensed under the [MIT License](LICENSE).
+- Bundles [Control Panel for Twitter](https://github.com/insin/control-panel-for-twitter) (MIT License) — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
