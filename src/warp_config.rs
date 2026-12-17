@@ -125,7 +125,7 @@ pub async fn load_or_register() -> Result<WarpConfig> {
 }
 
 async fn register_new() -> Result<WarpConfig> {
-    let secret = StaticSecret::random_from_rng(rand::rngs::OsRng);
+    let secret = StaticSecret::from(rand::random::<[u8; 32]>());
     let public = PublicKey::from(&secret);
 
     let private_b64 = B64.encode(secret.to_bytes());
