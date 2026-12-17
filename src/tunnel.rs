@@ -1,0 +1,654 @@
+use crate::warp_config::WarpConfig;
+use anyhow::{anyhow, Result};
+use boringtun::noise::{Tunn, TunnResult};
+use smoltcp::iface::{Config, Interface, SocketHandle, SocketSet};
+use smoltcp::phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken};
+use smoltcp::socket::{tcp, udp};
+use smoltcp::time::Instant as SmolInstant;
+use smoltcp::wire::{HardwareAddress, IpAddress, IpCidr, IpEndpoint, Ipv4Address};
+use std::collections::{HashMap, VecDeque};
+use std::net::{Ipv4Addr, SocketAddr};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
+use tokio::net::UdpSocket;
+use tokio::sync::{mpsc, oneshot, Mutex};
+use tracing::{debug, info, warn};
+
+const MTU: usize = 1280;
+const MAX_WG_PKT: usize = 2048;
+
+struct VirtualDevice {
+    rx_queue: VecDeque<Vec<u8>>,
+    tx_queue: VecDeque<Vec<u8>>,
+}
+
+impl VirtualDevice {
+    fn new() -> Self {
+        Self {
+            rx_queue: VecDeque::new(),
+            tx_queue: VecDeque::new(),
+        }
+    }
+}
+
+struct VirtualRxToken(Vec<u8>);
+
+impl RxToken for VirtualRxToken {
+    fn consume<R, F>(self, f: F) -> R
+    where
+        F: FnOnce(&[u8]) -> R,
+    {
+        f(&self.0)
+    }
+}
+
+struct VirtualTxToken<'a>(&'a mut VecDeque<Vec<u8>>);
+
+impl<'a> TxToken for VirtualTxToken<'a> {
+    fn consume<R, F>(self, len: usize, f: F) -> R
+    where
+        F: FnOnce(&mut [u8]) -> R,
+    {
+        let mut buf = vec![0u8; len];
+        let res = f(&mut buf);
+        self.0.push_back(buf);
+        res
+    }
+}
+
+impl Device for VirtualDevice {
+    type RxToken<'a> = VirtualRxToken;
+    type TxToken<'a> = VirtualTxToken<'a>;
+
+    fn receive(&mut self, _timestamp: SmolInstant) -> Option<(Self::RxToken<'_>, Self::TxToken<'_>)> {
+        let pkt = self.rx_queue.pop_front()?;
+        Some((VirtualRxToken(pkt), VirtualTxToken(&mut self.tx_queue)))
+    }
+
+    fn transmit(&mut self, _timestamp: SmolInstant) -> Option<Self::TxToken<'_>> {
+        Some(VirtualTxToken(&mut self.tx_queue))
+    }
+
+    fn capabilities(&self) -> DeviceCapabilities {
+        let mut caps = DeviceCapabilities::default();
+        caps.medium = Medium::Ip;
+        caps.max_transmission_unit = MTU;
+        caps
+    }
+}
+
+enum TunnelCommand {
+    ConnectTcp {
+        ip: Ipv4Addr,
+        port: u16,
+        reply: oneshot::Sender<Result<DuplexStream>>,
+    },
+    ResolveDns {
+        host: String,
+        reply: oneshot::Sender<Result<Ipv4Addr>>,
+    },
+}
+
+struct TcpBridge {
+    handle: SocketHandle,
+    from_app: mpsc::Receiver<Vec<u8>>,
+    to_app: mpsc::Sender<Vec<u8>>,
+    pending_write: Vec<u8>,
+    connect_reply: Option<oneshot::Sender<Result<DuplexStream>>>,
+    client_stream: Option<DuplexStream>,
+    app_closed_write: bool,
+    created_at: Instant,
+}
+
+struct DnsQuery {
+    handle: SocketHandle,
+    tx_id: u16,
+    reply: oneshot::Sender<Result<Ipv4Addr>>,
+    created_at: Instant,
+}
+
+#[derive(Clone)]
+pub struct WarpTunnel {
+    cmd_tx: mpsc::Sender<TunnelCommand>,
+    dns_cache: Arc<Mutex<HashMap<String, (Ipv4Addr, Instant)>>>,
+}
+
+impl WarpTunnel {
+    pub async fn start(cfg: WarpConfig) -> Result<Self> {
+        let secret = cfg.private_secret()?;
+        let peer_pub = cfg.peer_public()?;
+        let endpoint = cfg.endpoint_addr()?;
+        let local_ip = cfg.local_ip()?;
+        let reserved = cfg.reserved_bytes();
+
+        let udp = UdpSocket::bind("0.0.0.0:0").await?;
+        udp.connect(endpoint).await?;
+
+        let tunn = Tunn::new(secret, peer_pub, None, Some(25), 0, None);
+
+        let (cmd_tx, cmd_rx) = mpsc::channel::<TunnelCommand>(256);
+        let (ready_tx, ready_rx) = oneshot::channel::<Result<()>>();
+
+        tokio::spawn(async move {
+            if let Err(e) =
+                run_tunnel_loop(udp, endpoint, local_ip, reserved, tunn, cmd_rx, ready_tx).await
+            {
+                warn!("WARP tunnel loop exited with error: {:#}", e);
+            }
+        });
+
+        // Wait for initial handshake (up to 10s)
+        match tokio::time::timeout(Duration::from_secs(10), ready_rx).await {
+            Ok(Ok(Ok(()))) => {
+                info!("Cloudflare WARP handshake established ({})", endpoint);
+            }
+            Ok(Ok(Err(e))) => return Err(e),
+            Ok(Err(_)) => return Err(anyhow!("tunnel task closed unexpectedly")),
+            Err(_) => {
+                warn!("WARP handshake still pending after 10s; continuing anyway");
+            }
+        }
+
+        Ok(Self {
+            cmd_tx,
+            dns_cache: Arc::new(Mutex::new(HashMap::new())),
+        })
+    }
+
+    pub async fn resolve_dns(&self, host: &str) -> Result<Ipv4Addr> {
+        if let Ok(ip) = host.parse::<Ipv4Addr>() {
+            return Ok(ip);
+        }
+
+        {
+            let cache = self.dns_cache.lock().await;
+            if let Some((ip, exp)) = cache.get(host) {
+                if Instant::now() < *exp {
+                    return Ok(*ip);
+                }
+            }
+        }
+
+        let (tx, rx) = oneshot::channel();
+        self.cmd_tx
+            .send(TunnelCommand::ResolveDns {
+                host: host.to_string(),
+                reply: tx,
+            })
+            .await
+            .map_err(|_| anyhow!("tunnel closed"))?;
+
+        let ip = tokio::time::timeout(Duration::from_secs(8), rx)
+            .await
+            .map_err(|_| anyhow!("DNS timeout for {}", host))??
+            ?;
+
+        {
+            let mut cache = self.dns_cache.lock().await;
+            cache.insert(host.to_string(), (ip, Instant::now() + Duration::from_secs(300)));
+        }
+
+        Ok(ip)
+    }
+
+    pub async fn connect_tcp(&self, ip: Ipv4Addr, port: u16) -> Result<DuplexStream> {
+        let (tx, rx) = oneshot::channel();
+        self.cmd_tx
+            .send(TunnelCommand::ConnectTcp { ip, port, reply: tx })
+            .await
+            .map_err(|_| anyhow!("tunnel closed"))?;
+
+        tokio::time::timeout(Duration::from_secs(12), rx)
+            .await
+            .map_err(|_| anyhow!("TCP connect timeout to {}:{}", ip, port))??
+    }
+}
+
+async fn send_wg_packet(udp: &UdpSocket, packet: &[u8], reserved: [u8; 3]) -> std::io::Result<()> {
+    if packet.len() >= 4 {
+        let mut buf = packet.to_vec();
+        buf[1] = reserved[0];
+        buf[2] = reserved[1];
+        buf[3] = reserved[2];
+        udp.send(&buf).await?;
+    } else {
+        udp.send(packet).await?;
+    }
+    Ok(())
+}
+
+async fn run_tunnel_loop(
+    udp: UdpSocket,
+    _endpoint: SocketAddr,
+    local_ip: Ipv4Addr,
+    reserved: [u8; 3],
+    mut tunn: Tunn,
+    mut cmd_rx: mpsc::Receiver<TunnelCommand>,
+    ready_tx: oneshot::Sender<Result<()>>,
+) -> Result<()> {
+    let mut ready_tx = Some(ready_tx);
+    let mut device = VirtualDevice::new();
+    let start_time = Instant::now();
+    let now_smol = |start: Instant| -> SmolInstant {
+        SmolInstant::from_millis(start.elapsed().as_millis() as i64)
+    };
+
+    let config = Config::new(HardwareAddress::Ip);
+    let mut iface = Interface::new(config, &mut device, now_smol(start_time));
+    let octets = local_ip.octets();
+    iface.update_ip_addrs(|addrs| {
+        addrs
+            .push(IpCidr::new(
+                IpAddress::Ipv4(Ipv4Address::new(octets[0], octets[1], octets[2], octets[3])),
+                32,
+            ))
+            .unwrap();
+    });
+    iface
+        .routes_mut()
+        .add_default_ipv4_route(Ipv4Address::new(0, 0, 0, 1))
+        .unwrap();
+
+    let mut sockets = SocketSet::new(vec![]);
+    let mut tcp_bridges: Vec<TcpBridge> = Vec::new();
+    let mut dns_queries: Vec<DnsQuery> = Vec::new();
+    let mut next_ephemeral_port: u16 = 40000;
+    let mut next_dns_id: u16 = 0x1234;
+
+    // Kick off WireGuard handshake immediately
+    let mut wg_out = vec![0u8; MAX_WG_PKT];
+    if let TunnResult::WriteToNetwork(pkt) = tunn.format_handshake_initiation(&mut wg_out, false) {
+        let _ = send_wg_packet(&udp, pkt, reserved).await;
+    }
+
+    let mut udp_buf = vec![0u8; MAX_WG_PKT];
+    let mut wg_dec_buf = vec![0u8; MAX_WG_PKT];
+    let mut tick_smol = tokio::time::interval(Duration::from_millis(5));
+    tick_smol.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    let mut tick_wg = tokio::time::interval(Duration::from_millis(250));
+    tick_wg.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+
+    loop {
+        tokio::select! {
+            recv = udp.recv(&mut udp_buf) => {
+                if let Ok(n) = recv {
+                    // Zero out WARP reserved bytes if present before decapsulate
+                    if n >= 4 {
+                        udp_buf[1] = 0;
+                        udp_buf[2] = 0;
+                        udp_buf[3] = 0;
+                    }
+                    let mut res = tunn.decapsulate(None, &udp_buf[..n], &mut wg_dec_buf);
+                    loop {
+                        match res {
+                            TunnResult::WriteToNetwork(pkt) => {
+                                let _ = send_wg_packet(&udp, pkt, reserved).await;
+                                if let Some(tx) = ready_tx.take() {
+                                    let _ = tx.send(Ok(()));
+                                }
+                                // Drain any queued packets after handshake completes
+                                res = tunn.decapsulate(None, &[], &mut wg_dec_buf);
+                            }
+                            TunnResult::WriteToTunnelV4(pkt, _) => {
+                                if let Some(tx) = ready_tx.take() {
+                                    let _ = tx.send(Ok(()));
+                                }
+                                device.rx_queue.push_back(pkt.to_vec());
+                                break;
+                            }
+                            TunnResult::WriteToTunnelV6(_, _) | TunnResult::Done => {
+                                if let Some(tx) = ready_tx.take() {
+                                    // Handshake response may complete with Done
+                                    if tunn.time_since_last_handshake().is_some() {
+                                        let _ = tx.send(Ok(()));
+                                    } else {
+                                        ready_tx = Some(tx);
+                                    }
+                                }
+                                break;
+                            }
+                            TunnResult::Err(e) => {
+                                debug!("WireGuard decapsulate err: {:?}", e);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            cmd = cmd_rx.recv() => {
+                let Some(cmd) = cmd else { break };
+                match cmd {
+                    TunnelCommand::ConnectTcp { ip, port, reply } => {
+                        let rx_buf = tcp::SocketBuffer::new(vec![0u8; 65536]);
+                        let tx_buf = tcp::SocketBuffer::new(vec![0u8; 65536]);
+                        let mut sock = tcp::Socket::new(rx_buf, tx_buf);
+                        sock.set_nagle_enabled(false);
+                        let local_port = next_ephemeral_port;
+                        next_ephemeral_port = if next_ephemeral_port >= 64000 { 40000 } else { next_ephemeral_port + 1 };
+
+                        let o = ip.octets();
+                        let remote = IpEndpoint::new(
+                            IpAddress::Ipv4(Ipv4Address::new(o[0], o[1], o[2], o[3])),
+                            port,
+                        );
+
+                        if let Err(e) = sock.connect(iface.context(), remote, local_port) {
+                            let _ = reply.send(Err(anyhow!("smoltcp connect error: {:?}", e)));
+                            continue;
+                        }
+
+                        let handle = sockets.add(sock);
+                        let (client_stream, bridge_stream) = tokio::io::duplex(65536);
+                        let (to_app_tx, mut to_app_rx) = mpsc::channel::<Vec<u8>>(64);
+                        let (from_app_tx, from_app_rx) = mpsc::channel::<Vec<u8>>(64);
+
+                        // Spawn tiny bridge between DuplexStream and channels
+                        tokio::spawn(async move {
+                            let (mut rd, mut wr) = tokio::io::split(bridge_stream);
+                            let reader = tokio::spawn(async move {
+                                let mut buf = vec![0u8; 16384];
+                                loop {
+                                    match rd.read(&mut buf).await {
+                                        Ok(0) | Err(_) => break,
+                                        Ok(n) => {
+                                            if from_app_tx.send(buf[..n].to_vec()).await.is_err() {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            let writer = tokio::spawn(async move {
+                                while let Some(data) = to_app_rx.recv().await {
+                                    if wr.write_all(&data).await.is_err() {
+                                        break;
+                                    }
+                                }
+                                let _ = wr.shutdown().await;
+                            });
+                            let _ = tokio::join!(reader, writer);
+                        });
+
+                        tcp_bridges.push(TcpBridge {
+                            handle,
+                            from_app: from_app_rx,
+                            to_app: to_app_tx,
+                            pending_write: Vec::new(),
+                            connect_reply: Some(reply),
+                            client_stream: Some(client_stream),
+                            app_closed_write: false,
+                            created_at: Instant::now(),
+                        });
+                    }
+
+                    TunnelCommand::ResolveDns { host, reply } => {
+                        let rx_meta = vec![udp::PacketMetadata::EMPTY; 4];
+                        let tx_meta = vec![udp::PacketMetadata::EMPTY; 4];
+                        let rx_buf = udp::PacketBuffer::new(rx_meta, vec![0u8; 2048]);
+                        let tx_buf = udp::PacketBuffer::new(tx_meta, vec![0u8; 2048]);
+                        let mut sock = udp::Socket::new(rx_buf, tx_buf);
+
+                        let local_port = next_ephemeral_port;
+                        next_ephemeral_port = if next_ephemeral_port >= 64000 { 40000 } else { next_ephemeral_port + 1 };
+
+                        if sock.bind(local_port).is_err() {
+                            let _ = reply.send(Err(anyhow!("failed to bind udp dns socket")));
+                            continue;
+                        }
+
+                        let tx_id = next_dns_id;
+                        next_dns_id = next_dns_id.wrapping_add(1);
+                        let query = build_dns_query(tx_id, &host);
+                        let cf_dns = IpEndpoint::new(IpAddress::Ipv4(Ipv4Address::new(1, 1, 1, 1)), 53);
+                        if sock.send_slice(&query, cf_dns).is_err() {
+                            let _ = reply.send(Err(anyhow!("failed to queue dns query")));
+                            continue;
+                        }
+
+                        let handle = sockets.add(sock);
+                        dns_queries.push(DnsQuery {
+                            handle,
+                            tx_id,
+                            reply,
+                            created_at: Instant::now(),
+                        });
+                    }
+                }
+            }
+
+            _ = tick_wg.tick() => {
+                match tunn.update_timers(&mut wg_out) {
+                    TunnResult::WriteToNetwork(pkt) => {
+                        let _ = send_wg_packet(&udp, pkt, reserved).await;
+                    }
+                    TunnResult::Err(e) => {
+                        debug!("WireGuard timer err: {:?}", e);
+                    }
+                    _ => {}
+                }
+            }
+
+            _ = tick_smol.tick() => {}
+        }
+
+        // Poll smoltcp interface
+        let ts = now_smol(start_time);
+        iface.poll(ts, &mut device, &mut sockets);
+
+        // Process DNS responses
+        let mut i = 0;
+        while i < dns_queries.len() {
+            let handle = dns_queries[i].handle;
+            let tx_id = dns_queries[i].tx_id;
+            let expired = dns_queries[i].created_at.elapsed() > Duration::from_secs(7);
+
+            let mut resolved: Option<Result<Ipv4Addr>> = None;
+            {
+                let sock = sockets.get_mut::<udp::Socket>(handle);
+                if sock.can_recv() {
+                    if let Ok((data, _meta)) = sock.recv() {
+                        if let Some(ip) = parse_dns_response(tx_id, data) {
+                            resolved = Some(Ok(ip));
+                        }
+                    }
+                }
+            }
+
+            if let Some(res) = resolved {
+                let q = dns_queries.swap_remove(i);
+                sockets.remove(q.handle);
+                let _ = q.reply.send(res);
+            } else if expired {
+                let q = dns_queries.swap_remove(i);
+                sockets.remove(q.handle);
+                let _ = q.reply.send(Err(anyhow!("DNS query timed out")));
+            } else {
+                i += 1;
+            }
+        }
+
+        // Process TCP bridges
+        let mut j = 0;
+        while j < tcp_bridges.len() {
+            let remove = {
+                let bridge = &mut tcp_bridges[j];
+                let sock = sockets.get_mut::<tcp::Socket>(bridge.handle);
+
+                // Notify caller once TCP handshake completes
+                if sock.may_send() && sock.may_recv() {
+                    if let Some(reply) = bridge.connect_reply.take() {
+                        if let Some(stream) = bridge.client_stream.take() {
+                            let _ = reply.send(Ok(stream));
+                        }
+                    }
+                }
+
+                // Read from smoltcp -> send to app
+                if sock.can_recv() && bridge.to_app.capacity() > 0 {
+                    let mut tmp = vec![0u8; 16384];
+                    if let Ok(n) = sock.recv_slice(&mut tmp) {
+                        if n > 0 {
+                            tmp.truncate(n);
+                            if bridge.to_app.try_send(tmp).is_err() {
+                                // App dropped reader
+                                sock.close();
+                            }
+                        }
+                    }
+                }
+
+                // Drain from app -> send to smoltcp
+                if bridge.pending_write.is_empty() && !bridge.app_closed_write {
+                    match bridge.from_app.try_recv() {
+                        Ok(data) => bridge.pending_write = data,
+                        Err(mpsc::error::TryRecvError::Disconnected) => {
+                            bridge.app_closed_write = true;
+                        }
+                        Err(mpsc::error::TryRecvError::Empty) => {}
+                    }
+                }
+
+                if !bridge.pending_write.is_empty() && sock.can_send() {
+                    if let Ok(n) = sock.send_slice(&bridge.pending_write) {
+                        if n > 0 {
+                            bridge.pending_write.drain(..n);
+                        }
+                    }
+                }
+
+                if bridge.app_closed_write && bridge.pending_write.is_empty() && sock.may_send() {
+                    sock.close();
+                }
+
+                // Check timeout before connect or closed state
+                let connect_timed_out =
+                    bridge.connect_reply.is_some() && bridge.created_at.elapsed() > Duration::from_secs(10);
+                let is_closed = matches!(sock.state(), tcp::State::Closed | tcp::State::TimeWait);
+
+                if connect_timed_out {
+                    if let Some(reply) = bridge.connect_reply.take() {
+                        let _ = reply.send(Err(anyhow!("TCP handshake timed out")));
+                    }
+                    true
+                } else if is_closed {
+                    if let Some(reply) = bridge.connect_reply.take() {
+                        let _ = reply.send(Err(anyhow!("TCP connection refused/closed")));
+                    }
+                    true
+                } else {
+                    false
+                }
+            };
+
+            if remove {
+                let b = tcp_bridges.swap_remove(j);
+                sockets.remove(b.handle);
+            } else {
+                j += 1;
+            }
+        }
+
+        // Poll once more to flush newly queued packets
+        iface.poll(now_smol(start_time), &mut device, &mut sockets);
+
+        // Encrypt & send all outgoing IP packets through WireGuard
+        while let Some(ip_pkt) = device.tx_queue.pop_front() {
+            match tunn.encapsulate(&ip_pkt, &mut wg_out) {
+                TunnResult::WriteToNetwork(pkt) => {
+                    let _ = send_wg_packet(&udp, pkt, reserved).await;
+                }
+                TunnResult::Err(e) => {
+                    debug!("WireGuard encapsulate err: {:?}", e);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn build_dns_query(tx_id: u16, host: &str) -> Vec<u8> {
+    let mut pkt = Vec::with_capacity(64);
+    pkt.extend_from_slice(&tx_id.to_be_bytes());
+    pkt.extend_from_slice(&[0x01, 0x00]); // Standard query, recursion desired
+    pkt.extend_from_slice(&[0x00, 0x01]); // QDCOUNT = 1
+    pkt.extend_from_slice(&[0x00, 0x00, 0x00, 0x00, 0x00, 0x00]); // AN/NS/AR = 0
+
+    for label in host.trim_end_matches('.').split('.') {
+        let bytes = label.as_bytes();
+        pkt.push(bytes.len() as u8);
+        pkt.extend_from_slice(bytes);
+    }
+    pkt.push(0x00); // Root label
+    pkt.extend_from_slice(&[0x00, 0x01]); // QTYPE = A
+    pkt.extend_from_slice(&[0x00, 0x01]); // QCLASS = IN
+    pkt
+}
+
+fn parse_dns_response(expected_tx_id: u16, data: &[u8]) -> Option<Ipv4Addr> {
+    if data.len() < 12 {
+        return None;
+    }
+    let tx_id = u16::from_be_bytes([data[0], data[1]]);
+    if tx_id != expected_tx_id {
+        return None;
+    }
+    let qdcount = u16::from_be_bytes([data[4], data[5]]);
+    let ancount = u16::from_be_bytes([data[6], data[7]]);
+    if ancount == 0 {
+        return None;
+    }
+
+    let mut pos = 12;
+    // Skip questions
+    for _ in 0..qdcount {
+        pos = skip_dns_name(data, pos)?;
+        pos += 4; // QTYPE + QCLASS
+        if pos > data.len() {
+            return None;
+        }
+    }
+
+    // Parse answers looking for Type A (1)
+    for _ in 0..ancount {
+        pos = skip_dns_name(data, pos)?;
+        if pos + 10 > data.len() {
+            return None;
+        }
+        let rtype = u16::from_be_bytes([data[pos], data[pos + 1]]);
+        let rdlength = u16::from_be_bytes([data[pos + 8], data[pos + 9]]) as usize;
+        pos += 10;
+        if pos + rdlength > data.len() {
+            return None;
+        }
+        if rtype == 1 && rdlength == 4 {
+            return Some(Ipv4Addr::new(
+                data[pos],
+                data[pos + 1],
+                data[pos + 2],
+                data[pos + 3],
+            ));
+        }
+        pos += rdlength;
+    }
+    None
+}
+
+fn skip_dns_name(data: &[u8], mut pos: usize) -> Option<usize> {
+    loop {
+        if pos >= data.len() {
+            return None;
+        }
+        let len = data[pos];
+        if len == 0 {
+            return Some(pos + 1);
+        }
+        if (len & 0xC0) == 0xC0 {
+            return Some(pos + 2);
+        }
+        pos += 1 + (len as usize);
+    }
+}
