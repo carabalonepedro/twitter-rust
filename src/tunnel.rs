@@ -13,11 +13,13 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt, DuplexStream};
 use tokio::net::UdpSocket;
+use tokio::sync::mpsc::error::TrySendError;
 use tokio::sync::{mpsc, oneshot, Mutex};
 use tracing::{debug, info, warn};
 
 const MTU: usize = 1280;
 const MAX_WG_PKT: usize = 2048;
+const TCP_BUF_SIZE: usize = 131_072; // 128 KB per socket for smooth video/timeline streaming
 
 const FALLBACK_ENDPOINTS: &[&str] = &[
     "162.159.192.1:2408",
@@ -39,8 +41,8 @@ struct VirtualDevice {
 impl VirtualDevice {
     fn new() -> Self {
         Self {
-            rx_queue: VecDeque::new(),
-            tx_queue: VecDeque::new(),
+            rx_queue: VecDeque::with_capacity(128),
+            tx_queue: VecDeque::with_capacity(128),
         }
     }
 }
@@ -105,9 +107,11 @@ enum TunnelCommand {
 
 struct TcpBridge {
     handle: SocketHandle,
+    local_port: u16,
     from_app: mpsc::Receiver<Vec<u8>>,
     to_app: mpsc::Sender<Vec<u8>>,
     pending_write: Vec<u8>,
+    pending_read: Vec<u8>,
     connect_reply: Option<oneshot::Sender<Result<DuplexStream>>>,
     client_stream: Option<DuplexStream>,
     app_closed_write: bool,
@@ -116,6 +120,7 @@ struct TcpBridge {
 
 struct DnsQuery {
     handle: SocketHandle,
+    local_port: u16,
     tx_id: u16,
     query_bytes: Vec<u8>,
     attempts: u8,
@@ -133,6 +138,7 @@ pub struct WarpTunnel {
 impl WarpTunnel {
     pub async fn start(cfg: WarpConfig) -> Result<Self> {
         let secret = cfg.private_secret()?;
+        let secret_bytes = secret.to_bytes();
         let peer_pub = cfg.peer_public()?;
         let primary_endpoint = cfg.endpoint_addr()?;
         let local_ip = cfg.local_ip()?;
@@ -148,14 +154,24 @@ impl WarpTunnel {
         }
 
         let (udp, endpoint, tunn) =
-            connect_best_endpoint(&secret, peer_pub, reserved, &candidates).await?;
+            connect_best_endpoint(secret_bytes, peer_pub, reserved, &candidates).await?;
         info!("Cloudflare WARP handshake established ({})", endpoint);
 
-        let (cmd_tx, cmd_rx) = mpsc::channel::<TunnelCommand>(256);
+        let (cmd_tx, cmd_rx) = mpsc::channel::<TunnelCommand>(512);
 
         tokio::spawn(async move {
-            if let Err(e) =
-                run_tunnel_loop(udp, endpoint, local_ip, reserved, tunn, cmd_rx).await
+            if let Err(e) = run_tunnel_loop(
+                udp,
+                endpoint,
+                secret_bytes,
+                peer_pub,
+                candidates,
+                local_ip,
+                reserved,
+                tunn,
+                cmd_rx,
+            )
+            .await
             {
                 warn!("WARP tunnel loop exited with error: {:#}", e);
             }
@@ -217,13 +233,11 @@ impl WarpTunnel {
 }
 
 async fn connect_best_endpoint(
-    secret: &StaticSecret,
+    secret_bytes: [u8; 32],
     peer_pub: PublicKey,
     reserved: [u8; 3],
     candidates: &[SocketAddr],
 ) -> Result<(UdpSocket, SocketAddr, Tunn)> {
-    let secret_bytes = secret.to_bytes();
-
     for &ep in candidates {
         info!("Trying Cloudflare WARP endpoint {}...", ep);
         let udp = UdpSocket::bind("0.0.0.0:0").await?;
@@ -235,7 +249,7 @@ async fn connect_best_endpoint(
             StaticSecret::from(secret_bytes),
             peer_pub,
             None,
-            Some(25),
+            Some(20),
             0,
             None,
         );
@@ -272,7 +286,9 @@ async fn connect_best_endpoint(
                             let _ = send_wg_packet(&udp, pkt, reserved).await;
                             res = tunn.decapsulate(None, &[], &mut wg_dec);
                         }
-                        TunnResult::Done | TunnResult::WriteToTunnelV4(_, _) | TunnResult::WriteToTunnelV6(_, _) => {
+                        TunnResult::Done
+                        | TunnResult::WriteToTunnelV4(_, _)
+                        | TunnResult::WriteToTunnelV6(_, _) => {
                             break;
                         }
                         TunnResult::Err(e) => {
@@ -307,9 +323,65 @@ async fn send_wg_packet(udp: &UdpSocket, packet: &[u8], reserved: [u8; 3]) -> st
     Ok(())
 }
 
+fn alloc_ephemeral_port(
+    next_port: &mut u16,
+    tcp_bridges: &[TcpBridge],
+    dns_queries: &[DnsQuery],
+) -> u16 {
+    for _ in 0..24000 {
+        let p = *next_port;
+        *next_port = if *next_port >= 64000 { 40000 } else { *next_port + 1 };
+        let in_use = tcp_bridges.iter().any(|b| b.local_port == p)
+            || dns_queries.iter().any(|q| q.local_port == p);
+        if !in_use {
+            return p;
+        }
+    }
+    *next_port
+}
+
+async fn process_wg_datagram(
+    udp: &UdpSocket,
+    tunn: &mut Tunn,
+    reserved: [u8; 3],
+    datagram: &mut [u8],
+    wg_dec_buf: &mut [u8],
+    device: &mut VirtualDevice,
+) {
+    if datagram.len() >= 4 {
+        datagram[1] = 0;
+        datagram[2] = 0;
+        datagram[3] = 0;
+    }
+    let mut res = tunn.decapsulate(None, datagram, wg_dec_buf);
+    loop {
+        match res {
+            TunnResult::WriteToNetwork(pkt) => {
+                let _ = send_wg_packet(udp, pkt, reserved).await;
+                res = tunn.decapsulate(None, &[], wg_dec_buf);
+            }
+            TunnResult::WriteToTunnelV4(pkt, _) => {
+                device.rx_queue.push_back(pkt.to_vec());
+                break;
+            }
+            TunnResult::WriteToTunnelV6(_, _) | TunnResult::Done => {
+                break;
+            }
+            TunnResult::Err(e) => {
+                debug!("WireGuard decapsulate err: {:?}", e);
+                break;
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn run_tunnel_loop(
-    udp: UdpSocket,
-    _endpoint: SocketAddr,
+    mut udp: UdpSocket,
+    mut current_endpoint: SocketAddr,
+    secret_bytes: [u8; 32],
+    peer_pub: PublicKey,
+    candidates: Vec<SocketAddr>,
     local_ip: Ipv4Addr,
     reserved: [u8; 3],
     mut tunn: Tunn,
@@ -346,38 +418,38 @@ async fn run_tunnel_loop(
     let mut wg_out = vec![0u8; MAX_WG_PKT];
     let mut udp_buf = vec![0u8; MAX_WG_PKT];
     let mut wg_dec_buf = vec![0u8; MAX_WG_PKT];
-    let mut tick_smol = tokio::time::interval(Duration::from_millis(5));
-    tick_smol.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     let mut tick_wg = tokio::time::interval(Duration::from_millis(250));
     tick_wg.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
 
+    let mut last_rx_from_warp = Instant::now();
+    let mut last_tx_since_rx: Option<Instant> = None;
+
     loop {
+        // Compute optimal poll delay from smoltcp (caps at 2ms when active sockets exist, 25ms when idle)
+        let poll_wait = if tcp_bridges.is_empty() && dns_queries.is_empty() {
+            Duration::from_millis(25)
+        } else {
+            let smol_delay = iface
+                .poll_delay(now_smol(start_time), &sockets)
+                .map(|d| Duration::from_millis(d.total_millis().max(1)))
+                .unwrap_or(Duration::from_millis(2));
+            smol_delay.min(Duration::from_millis(2))
+        };
+
         tokio::select! {
             recv = udp.recv(&mut udp_buf) => {
                 if let Ok(n) = recv {
-                    if n >= 4 {
-                        udp_buf[1] = 0;
-                        udp_buf[2] = 0;
-                        udp_buf[3] = 0;
-                    }
-                    let mut res = tunn.decapsulate(None, &udp_buf[..n], &mut wg_dec_buf);
-                    loop {
-                        match res {
-                            TunnResult::WriteToNetwork(pkt) => {
-                                let _ = send_wg_packet(&udp, pkt, reserved).await;
-                                res = tunn.decapsulate(None, &[], &mut wg_dec_buf);
+                    last_rx_from_warp = Instant::now();
+                    last_tx_since_rx = None;
+                    process_wg_datagram(&udp, &mut tunn, reserved, &mut udp_buf[..n], &mut wg_dec_buf, &mut device).await;
+
+                    // Drain any additional buffered UDP datagrams in one burst for high throughput
+                    for _ in 0..64 {
+                        match udp.try_recv(&mut udp_buf) {
+                            Ok(m) if m > 0 => {
+                                process_wg_datagram(&udp, &mut tunn, reserved, &mut udp_buf[..m], &mut wg_dec_buf, &mut device).await;
                             }
-                            TunnResult::WriteToTunnelV4(pkt, _) => {
-                                device.rx_queue.push_back(pkt.to_vec());
-                                break;
-                            }
-                            TunnResult::WriteToTunnelV6(_, _) | TunnResult::Done => {
-                                break;
-                            }
-                            TunnResult::Err(e) => {
-                                debug!("WireGuard decapsulate err: {:?}", e);
-                                break;
-                            }
+                            _ => break,
                         }
                     }
                 }
@@ -387,12 +459,12 @@ async fn run_tunnel_loop(
                 let Some(cmd) = cmd else { break };
                 match cmd {
                     TunnelCommand::ConnectTcp { ip, port, reply } => {
-                        let rx_buf = tcp::SocketBuffer::new(vec![0u8; 65536]);
-                        let tx_buf = tcp::SocketBuffer::new(vec![0u8; 65536]);
+                        let rx_buf = tcp::SocketBuffer::new(vec![0u8; TCP_BUF_SIZE]);
+                        let tx_buf = tcp::SocketBuffer::new(vec![0u8; TCP_BUF_SIZE]);
                         let mut sock = tcp::Socket::new(rx_buf, tx_buf);
                         sock.set_nagle_enabled(false);
-                        let local_port = next_ephemeral_port;
-                        next_ephemeral_port = if next_ephemeral_port >= 64000 { 40000 } else { next_ephemeral_port + 1 };
+                        sock.set_keep_alive(Some(smoltcp::time::Duration::from_secs(30)));
+                        let local_port = alloc_ephemeral_port(&mut next_ephemeral_port, &tcp_bridges, &dns_queries);
 
                         let o = ip.octets();
                         let remote = IpEndpoint::new(
@@ -406,14 +478,14 @@ async fn run_tunnel_loop(
                         }
 
                         let handle = sockets.add(sock);
-                        let (client_stream, bridge_stream) = tokio::io::duplex(65536);
-                        let (to_app_tx, mut to_app_rx) = mpsc::channel::<Vec<u8>>(64);
-                        let (from_app_tx, from_app_rx) = mpsc::channel::<Vec<u8>>(64);
+                        let (client_stream, bridge_stream) = tokio::io::duplex(TCP_BUF_SIZE);
+                        let (to_app_tx, mut to_app_rx) = mpsc::channel::<Vec<u8>>(128);
+                        let (from_app_tx, from_app_rx) = mpsc::channel::<Vec<u8>>(128);
 
                         tokio::spawn(async move {
                             let (mut rd, mut wr) = tokio::io::split(bridge_stream);
                             let reader = tokio::spawn(async move {
-                                let mut buf = vec![0u8; 16384];
+                                let mut buf = vec![0u8; 32768];
                                 loop {
                                     match rd.read(&mut buf).await {
                                         Ok(0) | Err(_) => break,
@@ -438,9 +510,11 @@ async fn run_tunnel_loop(
 
                         tcp_bridges.push(TcpBridge {
                             handle,
+                            local_port,
                             from_app: from_app_rx,
                             to_app: to_app_tx,
                             pending_write: Vec::new(),
+                            pending_read: Vec::new(),
                             connect_reply: Some(reply),
                             client_stream: Some(client_stream),
                             app_closed_write: false,
@@ -455,8 +529,7 @@ async fn run_tunnel_loop(
                         let tx_buf = udp::PacketBuffer::new(tx_meta, vec![0u8; 2048]);
                         let mut sock = udp::Socket::new(rx_buf, tx_buf);
 
-                        let local_port = next_ephemeral_port;
-                        next_ephemeral_port = if next_ephemeral_port >= 64000 { 40000 } else { next_ephemeral_port + 1 };
+                        let local_port = alloc_ephemeral_port(&mut next_ephemeral_port, &tcp_bridges, &dns_queries);
 
                         if sock.bind(local_port).is_err() {
                             let _ = reply.send(Err(anyhow!("failed to bind udp dns socket")));
@@ -476,6 +549,7 @@ async fn run_tunnel_loop(
                         let now = Instant::now();
                         dns_queries.push(DnsQuery {
                             handle,
+                            local_port,
                             tx_id,
                             query_bytes: query,
                             attempts: 1,
@@ -491,15 +565,44 @@ async fn run_tunnel_loop(
                 match tunn.update_timers(&mut wg_out) {
                     TunnResult::WriteToNetwork(pkt) => {
                         let _ = send_wg_packet(&udp, pkt, reserved).await;
+                        if last_tx_since_rx.is_none() {
+                            last_tx_since_rx = Some(Instant::now());
+                        }
                     }
                     TunnResult::Err(e) => {
                         debug!("WireGuard timer err: {:?}", e);
                     }
                     _ => {}
                 }
+
+                // Self-healing: if we've been transmitting for >18s with zero UDP packets back
+                // (e.g. NAT timeout / sleep-wake / endpoint hiccup), transparently reconnect WARP
+                let stalled = last_tx_since_rx
+                    .map(|t| t.elapsed() > Duration::from_secs(18))
+                    .unwrap_or(false)
+                    && last_rx_from_warp.elapsed() > Duration::from_secs(18);
+
+                if stalled {
+                    warn!(
+                        "WARP endpoint {} appears stalled (no RX for 18s); reconnecting...",
+                        current_endpoint
+                    );
+                    if let Ok((new_udp, new_ep, new_tunn)) =
+                        connect_best_endpoint(secret_bytes, peer_pub, reserved, &candidates).await
+                    {
+                        info!("WARP tunnel reconnected on {}", new_ep);
+                        udp = new_udp;
+                        current_endpoint = new_ep;
+                        tunn = new_tunn;
+                        last_rx_from_warp = Instant::now();
+                        last_tx_since_rx = None;
+                    } else {
+                        last_tx_since_rx = Some(Instant::now());
+                    }
+                }
             }
 
-            _ = tick_smol.tick() => {}
+            _ = tokio::time::sleep(poll_wait) => {}
         }
 
         // Poll smoltcp interface
@@ -550,7 +653,7 @@ async fn run_tunnel_loop(
             }
         }
 
-        // Process TCP bridges
+        // Process TCP bridges with proper flow-control backpressure (never drop on channel Full!)
         let mut j = 0;
         while j < tcp_bridges.len() {
             let remove = {
@@ -565,33 +668,69 @@ async fn run_tunnel_loop(
                     }
                 }
 
-                if sock.can_recv() && bridge.to_app.capacity() > 0 {
-                    let mut tmp = vec![0u8; 16384];
-                    if let Ok(n) = sock.recv_slice(&mut tmp) {
-                        if n > 0 {
-                            tmp.truncate(n);
-                            if bridge.to_app.try_send(tmp).is_err() {
-                                sock.close();
+                // Flush any unsent read buffer first
+                if !bridge.pending_read.is_empty() {
+                    let buf = std::mem::take(&mut bridge.pending_read);
+                    match bridge.to_app.try_send(buf) {
+                        Ok(()) => {}
+                        Err(TrySendError::Full(unsent)) => {
+                            bridge.pending_read = unsent;
+                        }
+                        Err(TrySendError::Closed(_)) => {
+                            sock.close();
+                        }
+                    }
+                }
+
+                // Read multiple chunks from smoltcp -> app while channel has room
+                if bridge.pending_read.is_empty() {
+                    for _ in 0..8 {
+                        if !sock.can_recv() || bridge.to_app.capacity() == 0 {
+                            break;
+                        }
+                        let mut tmp = vec![0u8; 32768];
+                        match sock.recv_slice(&mut tmp) {
+                            Ok(n) if n > 0 => {
+                                tmp.truncate(n);
+                                match bridge.to_app.try_send(tmp) {
+                                    Ok(()) => {}
+                                    Err(TrySendError::Full(unsent)) => {
+                                        bridge.pending_read = unsent;
+                                        break;
+                                    }
+                                    Err(TrySendError::Closed(_)) => {
+                                        sock.close();
+                                        break;
+                                    }
+                                }
                             }
+                            _ => break,
                         }
                     }
                 }
 
-                if bridge.pending_write.is_empty() && !bridge.app_closed_write {
-                    match bridge.from_app.try_recv() {
-                        Ok(data) => bridge.pending_write = data,
-                        Err(mpsc::error::TryRecvError::Disconnected) => {
-                            bridge.app_closed_write = true;
+                // Drain multiple chunks from app -> smoltcp while send buffer has room
+                for _ in 0..8 {
+                    if bridge.pending_write.is_empty() && !bridge.app_closed_write {
+                        match bridge.from_app.try_recv() {
+                            Ok(data) => bridge.pending_write = data,
+                            Err(mpsc::error::TryRecvError::Disconnected) => {
+                                bridge.app_closed_write = true;
+                                break;
+                            }
+                            Err(mpsc::error::TryRecvError::Empty) => break,
                         }
-                        Err(mpsc::error::TryRecvError::Empty) => {}
                     }
-                }
 
-                if !bridge.pending_write.is_empty() && sock.can_send() {
-                    if let Ok(n) = sock.send_slice(&bridge.pending_write) {
-                        if n > 0 {
-                            bridge.pending_write.drain(..n);
+                    if !bridge.pending_write.is_empty() && sock.can_send() {
+                        match sock.send_slice(&bridge.pending_write) {
+                            Ok(n) if n > 0 => {
+                                bridge.pending_write.drain(..n);
+                            }
+                            _ => break,
                         }
+                    } else {
+                        break;
                     }
                 }
 
@@ -634,6 +773,9 @@ async fn run_tunnel_loop(
             match tunn.encapsulate(&ip_pkt, &mut wg_out) {
                 TunnResult::WriteToNetwork(pkt) => {
                     let _ = send_wg_packet(&udp, pkt, reserved).await;
+                    if last_tx_since_rx.is_none() {
+                        last_tx_since_rx = Some(Instant::now());
+                    }
                 }
                 TunnResult::Err(e) => {
                     debug!("WireGuard encapsulate err: {:?}", e);

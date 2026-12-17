@@ -3,6 +3,7 @@
 mod cpft;
 mod proxy;
 mod tunnel;
+mod updater;
 mod warp_config;
 
 use anyhow::Result;
@@ -56,6 +57,8 @@ fn cpft_open_options(app: AppHandle) {
 }
 
 fn main() {
+    updater::cleanup_old_exe();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -150,10 +153,12 @@ fn main() {
                 None::<&str>,
             )?;
             let reload_i = MenuItem::with_id(app, "reload", "Recarregar X", true, None::<&str>)?;
+            let update_label = format!("Verificar atualizações (v{})", env!("CARGO_PKG_VERSION"));
+            let update_i = MenuItem::with_id(app, "check-update", &update_label, true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
             let tray_menu = Menu::with_items(
                 app,
-                &[&focus_i, &cpft_open_i, &cpft_toggle_i, &reload_i, &quit_i],
+                &[&focus_i, &cpft_open_i, &cpft_toggle_i, &reload_i, &update_i, &quit_i],
             )?;
 
             let mut tray_builder = TrayIconBuilder::new()
@@ -178,6 +183,15 @@ fn main() {
                         if let Some(win) = app.get_webview_window("main") {
                             let _ = win.eval("window.location.reload()");
                         }
+                    }
+                    "check-update" => {
+                        updater::check_and_update(
+                            app.clone(),
+                            "twitter-rust",
+                            "twitter-rust.exe",
+                            "Twitter WARP",
+                            env!("CARGO_PKG_VERSION"),
+                        );
                     }
                     "quit" => {
                         app.exit(0);
