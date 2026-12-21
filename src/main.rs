@@ -29,7 +29,7 @@ fn route_status(route: State<'_, Route>) -> Status {
 }
 
 fn main() -> Result<()> {
-    updater::cleanup_old_exe();
+    updater::clean_up();
 
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -97,13 +97,7 @@ fn add_tray(app: &AppHandle) -> tauri::Result<()> {
                 info!("Control Panel for Twitter enabled={}", panel.is_enabled());
             }
             "reload" => windows::reload_x(app),
-            "check-update" => updater::check_and_update(
-                app.clone(),
-                "twitter-rust",
-                "twitter-rust.exe",
-                "Twitter WARP",
-                env!("CARGO_PKG_VERSION"),
-            ),
+            "check-update" => updater::check(app.clone()),
             "quit" => app.exit(0),
             _ => {}
         })
