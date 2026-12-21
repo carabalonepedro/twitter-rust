@@ -1,0 +1,10 @@
+{
+  "identifier": "x-page",
+  "description": "What scripts on X may ask for: the page's own Control Panel config and the options window",
+  "windows": ["main"],
+  "local": false,
+  "remote": {
+    "urls": ["https://x.com/*", "https://twitter.com/*"]
+  },
+  "permissions": ["allow-cpft-open-options", "allow-cpft-page-config", "allow-cpft-page-store"]
+}

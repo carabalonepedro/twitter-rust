@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod cpft;
+mod app_files;
+mod control_panel;
 mod proxy;
 mod tunnel;
 mod updater;
@@ -10,7 +11,8 @@ use anyhow::Result;
 use std::net::SocketAddr;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use control_panel::{Change, ControlPanel};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tracing::{error, info};
 
 struct ProxyArg(String);
@@ -37,6 +39,7 @@ fn open_cpft_options_window(app: &AppHandle) {
         WebviewUrl::App("cpft/options.html".into()),
     )
     .title("Control Panel for Twitter")
+    .initialization_script(control_panel::options_init_script())
     .inner_size(740.0, 800.0)
     .resizable(true);
 
@@ -52,7 +55,8 @@ fn open_cpft_options_window(app: &AppHandle) {
 }
 
 #[tauri::command]
-fn cpft_open_options(app: AppHandle) {
+// Async because creating a window inside a synchronous command deadlocks on Windows
+async fn cpft_open_options(app: AppHandle) {
     open_cpft_options_window(&app);
 }
 
@@ -122,17 +126,19 @@ fn main() {
     let proxy_arg = format!("--proxy-server=http://{}", proxy_addr);
     info!("Launching Tauri WebView2 with {}", proxy_arg);
 
-    let cpft_state = cpft::CpftState::load();
-    let initial_cpft_config = cpft_state.snapshot();
+    let control_panel = ControlPanel::open(app_files::path_of("cpft_config.json"));
     let proxy_arg_for_window = proxy_arg.clone();
 
     tauri::Builder::default()
-        .manage(cpft_state)
+        .manage(control_panel)
         .manage(ProxyArg(proxy_arg))
         .invoke_handler(tauri::generate_handler![
-            cpft::cpft_storage_get,
-            cpft::cpft_storage_set,
-            cpft::cpft_storage_remove,
+            control_panel::cpft_page_config,
+            control_panel::cpft_page_store,
+            control_panel::cpft_settings_set,
+            control_panel::cpft_storage_get,
+            control_panel::cpft_storage_remove,
+            control_panel::cpft_storage_set,
             cpft_open_options,
         ])
         .setup(move |app| {
@@ -175,9 +181,9 @@ fn main() {
                     }
                     "cpft-open" => open_cpft_options_window(app),
                     "cpft-toggle" => {
-                        let state: State<'_, cpft::CpftState> = app.state();
-                        let enabled = state.toggle_enabled(app);
-                        info!("Control Panel for Twitter enabled={}", enabled);
+                        let panel = app.state::<ControlPanel>();
+                        panel.change(app, Change::ToggleEnabled);
+                        info!("Control Panel for Twitter enabled={}", panel.is_enabled());
                     }
                     "reload" => {
                         if let Some(win) = app.get_webview_window("main") {
@@ -218,13 +224,12 @@ fn main() {
             }
             let _tray = tray_builder.build(app)?;
 
-            let init_script = cpft::build_init_script(&initial_cpft_config);
             let url = WebviewUrl::External("https://x.com".parse().unwrap());
             let mut builder = WebviewWindowBuilder::new(app, "main", url)
                 .title("X")
                 .inner_size(1280.0, 860.0)
                 .resizable(true)
-                .initialization_script(&init_script);
+                .initialization_script(control_panel::page_init_script());
 
             #[cfg(windows)]
             {

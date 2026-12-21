@@ -1,11 +1,10 @@
+use crate::app_files;
 use anyhow::{anyhow, Context, Result};
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use boringtun::x25519::{PublicKey, StaticSecret};
-use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::PathBuf;
 use tracing::info;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -97,17 +96,8 @@ struct RegAddresses {
     v4: String,
 }
 
-fn config_path() -> Result<PathBuf> {
-    if let Some(proj) = ProjectDirs::from("dev", "pedro", "twitter-rust") {
-        let dir = proj.config_dir();
-        fs::create_dir_all(dir)?;
-        return Ok(dir.join("warp_config.json"));
-    }
-    Ok(PathBuf::from("warp_config.json"))
-}
-
 pub async fn load_or_register() -> Result<WarpConfig> {
-    let path = config_path()?;
+    let path = app_files::path_of("warp_config.json");
     if path.exists() {
         let raw = fs::read_to_string(&path)?;
         if let Ok(cfg) = serde_json::from_str::<WarpConfig>(&raw) {
@@ -119,6 +109,9 @@ pub async fn load_or_register() -> Result<WarpConfig> {
     info!("Registering new Cloudflare WARP account...");
     let cfg = register_new().await?;
     let json = serde_json::to_string_pretty(&cfg)?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
     fs::write(&path, json)?;
     info!("Saved WARP config to {:?}", path);
     Ok(cfg)

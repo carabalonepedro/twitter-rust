@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cpft-open-options"
+description = "Enables the cpft_open_options command without any pre-configured scope."
+commands.allow = ["cpft_open_options"]
+
+[[permission]]
+identifier = "deny-cpft-open-options"
+description = "Denies the cpft_open_options command without any pre-configured scope."
+commands.deny = ["cpft_open_options"]

@@ -19,4 +19,11 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Check build
-        run: cargo check --all-targets
+        run: cargo check --all-targets --locked
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Test the JavaScript adapters
+        run: node --test tests/js/*.test.mjs
+        shell: bash

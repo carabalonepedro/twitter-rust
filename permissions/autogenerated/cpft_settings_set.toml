@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cpft-settings-set"
+description = "Enables the cpft_settings_set command without any pre-configured scope."
+commands.allow = ["cpft_settings_set"]
+
+[[permission]]
+identifier = "deny-cpft-settings-set"
+description = "Denies the cpft_settings_set command without any pre-configured scope."
+commands.deny = ["cpft_settings_set"]

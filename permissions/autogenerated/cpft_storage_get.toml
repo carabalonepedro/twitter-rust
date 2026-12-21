@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cpft-storage-get"
+description = "Enables the cpft_storage_get command without any pre-configured scope."
+commands.allow = ["cpft_storage_get"]
+
+[[permission]]
+identifier = "deny-cpft-storage-get"
+description = "Denies the cpft_storage_get command without any pre-configured scope."
+commands.deny = ["cpft_storage_get"]
