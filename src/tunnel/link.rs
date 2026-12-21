@@ -9,13 +9,18 @@ use tracing::debug;
 
 pub const MAX_DATAGRAM: usize = 2048;
 
-/// How long an endpoint may leave us without an answer it owes. WireGuard
-/// peers acknowledge data within 10s even when they have nothing to say.
+/// How long an endpoint may stay silent after we send it something.
 pub const STALLED_AFTER: Duration = if cfg!(test) {
     Duration::from_millis(1500)
 } else {
     Duration::from_secs(18)
 };
+
+/// Silence alone proves nothing: WARP does not acknowledge data, and nobody
+/// answers the packet that resets a connection. It does answer handshakes, so
+/// after this much silence we ask with one, and ask again until it stalls.
+const PROBE_AFTER: Duration = STALLED_AFTER.checked_div(2).unwrap();
+const PROBE_EVERY: Duration = STALLED_AFTER.checked_div(9).unwrap();
 
 const KEEPALIVE_SECONDS: u16 = 20;
 /// The size of a data packet with nothing in it. No answer is owed for one.
@@ -25,6 +30,7 @@ pub struct Link {
     tunn: Tunn,
     reserved: [u8; 3],
     awaiting_answer_since: Option<Instant>,
+    last_probe: Option<Instant>,
     sealed: Vec<u8>,
     opened: Vec<u8>,
 }
@@ -42,6 +48,7 @@ impl Link {
             ),
             reserved: identity.reserved,
             awaiting_answer_since: None,
+            last_probe: None,
             sealed: vec![0; MAX_DATAGRAM],
             opened: vec![0; MAX_DATAGRAM],
         }
@@ -79,6 +86,7 @@ impl Link {
         let mut result = self.tunn.decapsulate(None, datagram, &mut self.opened);
         if !matches!(result, TunnResult::Err(_)) {
             self.awaiting_answer_since = None;
+            self.last_probe = None;
         }
         loop {
             match result {
@@ -99,10 +107,23 @@ impl Link {
         }
     }
 
-    /// Call a few times per second. Keeps the session fresh.
+    /// Call a few times per second. Keeps the session fresh, and asks a silent
+    /// endpoint whether it is still there.
     pub fn tick(&mut self, now: Instant) -> Option<&[u8]> {
+        if self.should_probe(now) {
+            self.last_probe = Some(now);
+            return self.handshake(now);
+        }
         let result = self.tunn.update_timers(&mut self.sealed);
         outgoing(result, self.reserved, &mut self.awaiting_answer_since, now)
+    }
+
+    fn should_probe(&self, now: Instant) -> bool {
+        let passed = |since: Option<Instant>, limit| {
+            since.map(|since| now.saturating_duration_since(since) >= limit)
+        };
+        passed(self.awaiting_answer_since, PROBE_AFTER) == Some(true)
+            && passed(self.last_probe, PROBE_EVERY) != Some(false)
     }
 
     pub fn is_stalled(&self, now: Instant) -> bool {
@@ -192,6 +213,27 @@ mod tests {
         let mut answer = far.seal(&[], late).unwrap().to_vec();
         near.open(&mut answer, &mut vec![], late);
         assert!(!near.is_stalled(late + STALLED_AFTER * 10));
+    }
+
+    #[test]
+    fn silence_after_data_is_settled_by_a_handshake() {
+        let now = Instant::now();
+        let (mut near, mut far) = connected(now);
+        near.seal(&ip_packet(), now).unwrap();
+        assert!(near.tick(now + PROBE_AFTER / 2).is_none());
+
+        // The first question is lost, the second is answered
+        let asked = now + PROBE_AFTER;
+        assert!(near.tick(asked).is_some());
+        assert!(near.tick(asked + PROBE_EVERY / 2).is_none());
+        let asked = asked + PROBE_EVERY;
+        let mut question = near.tick(asked).unwrap().to_vec();
+        let mut answers = vec![];
+        far.open(&mut question, &mut answers, asked);
+        near.open(&mut answers[0], &mut vec![], asked);
+
+        assert!(!near.is_stalled(now + STALLED_AFTER * 10));
+        assert!(near.tick(asked + PROBE_EVERY).is_none());
     }
 
     #[test]
