@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-route-status"
+description = "Enables the route_status command without any pre-configured scope."
+commands.allow = ["route_status"]
+
+[[permission]]
+identifier = "deny-route-status"
+description = "Denies the route_status command without any pre-configured scope."
+commands.deny = ["route_status"]

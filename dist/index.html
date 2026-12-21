@@ -25,6 +25,17 @@
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
       }
+      #problem {
+        max-width: 480px;
+        padding: 0 16px;
+        text-align: center;
+        color: #a5abb0;
+      }
+      #detail {
+        margin-top: 8px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
       @keyframes spin {
         to { transform: rotate(360deg); }
       }
@@ -33,5 +44,24 @@
   <body>
     <div class="spinner"></div>
     <div>Conectando ao túnel Cloudflare WARP...</div>
+    <div id="problem" role="status" hidden>
+      Ainda sem conexão. O app continua tentando.
+      <div id="detail"></div>
+    </div>
+    <script>
+      const problem = document.getElementById('problem');
+      async function follow() {
+        const status = await window.__TAURI_INTERNALS__.invoke('route_status').catch((error) => ({
+          state: 'connecting',
+          lastError: String(error),
+        }));
+        // replace() keeps this page out of the history
+        if (status.state === 'ready') return location.replace('https://x.com/');
+        problem.hidden = !status.lastError;
+        document.getElementById('detail').textContent = status.lastError || '';
+        setTimeout(follow, 300);
+      }
+      follow();
+    </script>
   </body>
 </html>

@@ -5,7 +5,7 @@
 //! JavaScript next to this file only translates between Control Panel for
 //! Twitter's extension calls and the commands below.
 
-use crate::app_files;
+use crate::{app_files, windows};
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
@@ -80,8 +80,8 @@ impl ControlPanel {
     /// Applies a change, stores it and tells every window about it.
     pub fn change(&self, app: &AppHandle, change: Change) -> Versioned {
         if self.apply(change) {
-            notify(app, "main", &self.for_page());
-            notify(app, "cpft-options", &self.for_options());
+            notify(app, windows::X, &self.for_page());
+            notify(app, windows::OPTIONS, &self.for_options());
         }
         self.for_options()
     }

@@ -73,6 +73,11 @@ impl WarpTunnel {
         })
     }
 
+    /// Returns when the tunnel can no longer be used.
+    pub async fn closed(&self) {
+        self.commands.closed().await;
+    }
+
     async fn resolve(&self, host: &str) -> Result<Ipv4Addr> {
         if let Ok(ip) = host.parse() {
             return Ok(ip);
