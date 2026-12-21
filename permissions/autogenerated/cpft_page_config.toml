@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cpft-page-config"
+description = "Enables the cpft_page_config command without any pre-configured scope."
+commands.allow = ["cpft_page_config"]
+
+[[permission]]
+identifier = "deny-cpft-page-config"
+description = "Denies the cpft_page_config command without any pre-configured scope."
+commands.deny = ["cpft_page_config"]

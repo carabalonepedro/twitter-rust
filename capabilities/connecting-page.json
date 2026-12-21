@@ -1,0 +1,6 @@
+{
+  "identifier": "connecting-page",
+  "description": "Lets the bundled page of the X window follow the WARP route",
+  "windows": ["main"],
+  "permissions": ["allow-route-status"]
+}

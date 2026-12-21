@@ -1,9 +1,0 @@
-{
-  "identifier": "default",
-  "description": "Allow Control Panel options window and Ctrl+, shortcut on X.com",
-  "windows": ["main", "cpft-options"],
-  "remote": {
-    "urls": ["https://x.com/*", "https://twitter.com/*"]
-  },
-  "permissions": ["core:default"]
-}

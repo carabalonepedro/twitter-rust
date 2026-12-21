@@ -1,11 +1,25 @@
-use crate::tunnel::WarpTunnel;
-use anyhow::{anyhow, Result};
+//! The local HTTP proxy the web view uses. It understands just enough HTTP to
+//! learn where a client wants to go, and hands the rest to a [`Dialer`].
+
+use anyhow::{anyhow, bail, Result};
+use std::future::Future;
 use std::net::SocketAddr;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use std::time::Duration;
+use tokio::io::{copy_bidirectional, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tracing::{debug, info};
 
-pub async fn start_http_proxy(tunnel: WarpTunnel) -> Result<SocketAddr> {
+const MAX_HEAD: usize = 16 * 1024;
+
+/// Opens connections by host name. Resolving the name is the dialer's job.
+pub trait Dialer: Clone + Send + Sync + 'static {
+    type Stream: AsyncRead + AsyncWrite + Unpin + Send;
+
+    fn dial(&self, host: &str, port: u16) -> impl Future<Output = Result<Self::Stream>> + Send;
+}
+
+/// Listens on a free local port and serves until the runtime ends.
+pub async fn start(dialer: impl Dialer) -> Result<SocketAddr> {
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let addr = listener.local_addr()?;
     info!("Local WARP HTTP proxy listening on http://{}", addr);
@@ -13,16 +27,17 @@ pub async fn start_http_proxy(tunnel: WarpTunnel) -> Result<SocketAddr> {
     tokio::spawn(async move {
         loop {
             match listener.accept().await {
-                Ok((stream, _peer)) => {
-                    let tun = tunnel.clone();
+                Ok((client, _)) => {
+                    let dialer = dialer.clone();
                     tokio::spawn(async move {
-                        if let Err(e) = handle_client(stream, tun).await {
+                        if let Err(e) = serve(client, dialer).await {
                             debug!("Proxy connection ended: {:#}", e);
                         }
                     });
                 }
                 Err(e) => {
                     debug!("Proxy accept error: {}", e);
+                    tokio::time::sleep(Duration::from_millis(100)).await;
                 }
             }
         }
@@ -31,117 +46,237 @@ pub async fn start_http_proxy(tunnel: WarpTunnel) -> Result<SocketAddr> {
     Ok(addr)
 }
 
-async fn handle_client(mut client: TcpStream, tunnel: WarpTunnel) -> Result<()> {
+async fn serve(mut client: TcpStream, dialer: impl Dialer) -> Result<()> {
     let _ = client.set_nodelay(true);
+    let Some((head, body_start)) = read_head(&mut client).await? else {
+        return Ok(());
+    };
 
-    // Read HTTP request header (up to 16KB)
-    let mut buf = Vec::with_capacity(4096);
-    let mut tmp = [0u8; 2048];
-    let header_end = loop {
-        let n = client.read(&mut tmp).await?;
-        if n == 0 {
-            return Ok(());
+    let request = match Request::parse(&head) {
+        Ok(request) => request,
+        Err(e) => {
+            respond(&mut client, "400 Bad Request").await;
+            return Err(e);
         }
-        buf.extend_from_slice(&tmp[..n]);
-        if let Some(pos) = find_header_end(&buf) {
-            break pos;
-        }
-        if buf.len() > 16384 {
-            return Err(anyhow!("HTTP header too large"));
+    };
+    let mut upstream = match dialer.dial(&request.host, request.port).await {
+        Ok(upstream) => upstream,
+        Err(e) => {
+            respond(&mut client, "502 Bad Gateway").await;
+            return Err(e.context(format!("{}:{}", request.host, request.port)));
         }
     };
 
-    let header_str = std::str::from_utf8(&buf[..header_end])?;
-    let first_line = header_str
-        .lines()
-        .next()
-        .ok_or_else(|| anyhow!("empty HTTP request"))?;
-
-    let mut parts = first_line.split_whitespace();
-    let method = parts.next().unwrap_or("");
-    let target = parts.next().unwrap_or("");
-    let version = parts.next().unwrap_or("HTTP/1.1");
-
-    if method.eq_ignore_ascii_case("CONNECT") {
-        let (host, port) = split_host_port(target, 443)?;
-        debug!("CONNECT {}:{}", host, port);
-
-        let ip = match tunnel.resolve_dns(&host).await {
-            Ok(ip) => ip,
-            Err(e) => {
-                let _ = client
-                    .write_all(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
-                    .await;
-                return Err(e);
-            }
-        };
-
-        let mut upstream = match tunnel.connect_tcp(ip, port).await {
-            Ok(s) => s,
-            Err(e) => {
-                let _ = client
-                    .write_all(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")
-                    .await;
-                return Err(e);
-            }
-        };
-
-        client
-            .write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n")
-            .await?;
-
-        // Forward any trailing bytes read past the CONNECT headers
-        let extra = &buf[header_end + 4..];
-        if !extra.is_empty() {
-            upstream.write_all(extra).await?;
+    match request.forwarded_head {
+        Some(head) => upstream.write_all(head.as_bytes()).await?,
+        None => {
+            client
+                .write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+                .await?
         }
-
-        let _ = tokio::io::copy_bidirectional(&mut client, &mut upstream).await;
-    } else {
-        // Plain HTTP proxy request: e.g. GET http://example.com/foo HTTP/1.1
-        let parsed = url::Url::parse(target)?;
-        let host = parsed
-            .host_str()
-            .ok_or_else(|| anyhow!("missing host in HTTP request"))?
-            .to_string();
-        let port = parsed.port().unwrap_or(80);
-        let mut path = parsed.path().to_string();
-        if let Some(q) = parsed.query() {
-            path.push('?');
-            path.push_str(q);
-        }
-
-        let ip = tunnel.resolve_dns(&host).await?;
-        let mut upstream = tunnel.connect_tcp(ip, port).await?;
-
-        // Rewrite request line from absolute-URI to origin-form
-        let rest_headers = header_str
-            .find("\r\n")
-            .map(|i| &header_str[i..])
-            .unwrap_or("");
-        let rewritten = format!("{} {} {}{}\r\n\r\n", method, path, version, rest_headers);
-        upstream.write_all(rewritten.as_bytes()).await?;
-
-        let extra = &buf[header_end + 4..];
-        if !extra.is_empty() {
-            upstream.write_all(extra).await?;
-        }
-
-        let _ = tokio::io::copy_bidirectional(&mut client, &mut upstream).await;
     }
-
+    upstream.write_all(&body_start).await?;
+    copy_bidirectional(&mut client, &mut upstream).await?;
     Ok(())
 }
 
-fn find_header_end(buf: &[u8]) -> Option<usize> {
-    buf.windows(4).position(|w| w == b"\r\n\r\n")
-}
-
-fn split_host_port(target: &str, default_port: u16) -> Result<(String, u16)> {
-    if let Some((h, p)) = target.rsplit_once(':') {
-        if let Ok(port) = p.parse::<u16>() {
-            return Ok((h.trim_matches(['[', ']']).to_string(), port));
+/// Returns the request head and whatever was read past it, or `None` if the
+/// client left without asking for anything.
+async fn read_head(client: &mut TcpStream) -> Result<Option<(String, Vec<u8>)>> {
+    let mut buf = Vec::with_capacity(4096);
+    loop {
+        if client.read_buf(&mut buf).await? == 0 {
+            return Ok(None);
+        }
+        if let Some(end) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+            let rest = buf.split_off(end + 4);
+            buf.truncate(end);
+            return Ok(Some((String::from_utf8(buf)?, rest)));
+        }
+        if buf.len() > MAX_HEAD {
+            respond(client, "431 Request Header Fields Too Large").await;
+            bail!("HTTP header too large");
         }
     }
-    Ok((target.to_string(), default_port))
+}
+
+async fn respond(client: &mut TcpStream, status: &str) {
+    let response = format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+    let _ = client.write_all(response.as_bytes()).await;
+}
+
+#[derive(Debug, PartialEq)]
+struct Request {
+    host: String,
+    port: u16,
+    /// What to send upstream first. `None` for CONNECT, which sends nothing.
+    forwarded_head: Option<String>,
+}
+
+impl Request {
+    fn parse(head: &str) -> Result<Self> {
+        let (request_line, headers) = head.split_once("\r\n").unwrap_or((head, ""));
+        let mut parts = request_line.split_whitespace();
+        let (Some(method), Some(target), Some(version)) =
+            (parts.next(), parts.next(), parts.next())
+        else {
+            bail!("malformed request line");
+        };
+
+        if method.eq_ignore_ascii_case("CONNECT") {
+            let (host, port) = target
+                .rsplit_once(':')
+                .ok_or_else(|| anyhow!("CONNECT without a port"))?;
+            return Ok(Self {
+                host: host.trim_matches(['[', ']']).to_string(),
+                port: port.parse()?,
+                forwarded_head: None,
+            });
+        }
+
+        let url = url::Url::parse(target)?;
+        if url.scheme() != "http" {
+            bail!("unsupported scheme {}", url.scheme());
+        }
+        let host = url.host_str().ok_or_else(|| anyhow!("missing host"))?;
+        let mut forwarded = format!("{method} {}", url.path());
+        if let Some(query) = url.query() {
+            forwarded.push('?');
+            forwarded.push_str(query);
+        }
+        forwarded.push_str(&format!(" {version}\r\n"));
+        // One request per connection: the next one may be for another host
+        for header in headers.split("\r\n").filter(|line| !line.is_empty()) {
+            let name = header.split(':').next().unwrap_or_default().trim();
+            let hop_by_hop = ["connection", "proxy-connection", "keep-alive"]
+                .iter()
+                .any(|h| name.eq_ignore_ascii_case(h));
+            if !hop_by_hop {
+                forwarded.push_str(header);
+                forwarded.push_str("\r\n");
+            }
+        }
+        forwarded.push_str("Connection: close\r\n\r\n");
+        Ok(Self {
+            host: host.trim_matches(['[', ']']).to_string(),
+            port: url.port().unwrap_or(80),
+            forwarded_head: Some(forwarded),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Arc, Mutex};
+    use tokio::io::{duplex, DuplexStream};
+
+    /// Hands out in-memory connections, and keeps the other end of each.
+    #[derive(Clone, Default)]
+    struct FakeDialer {
+        dialed: Arc<Mutex<Vec<(String, u16, DuplexStream)>>>,
+        refuses: bool,
+    }
+
+    impl Dialer for FakeDialer {
+        type Stream = DuplexStream;
+
+        async fn dial(&self, host: &str, port: u16) -> Result<DuplexStream> {
+            if self.refuses {
+                bail!("refused");
+            }
+            let (near, far) = duplex(4096);
+            self.dialed.lock().unwrap().push((host.into(), port, far));
+            Ok(near)
+        }
+    }
+
+    async fn request(dialer: &FakeDialer, text: &str) -> TcpStream {
+        let addr = start(dialer.clone()).await.unwrap();
+        let mut client = TcpStream::connect(addr).await.unwrap();
+        client.write_all(text.as_bytes()).await.unwrap();
+        client
+    }
+
+    async fn read_some(stream: &mut (impl AsyncRead + Unpin)) -> String {
+        let mut buf = vec![0; 4096];
+        let n = stream.read(&mut buf).await.unwrap();
+        String::from_utf8(buf[..n].to_vec()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn connect_opens_a_tunnel_and_keeps_early_bytes() {
+        let dialer = FakeDialer::default();
+        let mut client = request(&dialer, "CONNECT x.com:443 HTTP/1.1\r\n\r\nhello").await;
+        assert!(read_some(&mut client).await.starts_with("HTTP/1.1 200"));
+
+        let (host, port, mut far) = dialer.dialed.lock().unwrap().pop().unwrap();
+        assert_eq!((host.as_str(), port), ("x.com", 443));
+        assert_eq!(read_some(&mut far).await, "hello");
+        far.write_all(b"world").await.unwrap();
+        assert_eq!(read_some(&mut client).await, "world");
+    }
+
+    #[tokio::test]
+    async fn the_client_sees_the_end_of_the_response() {
+        let dialer = FakeDialer::default();
+        let mut client = request(&dialer, "GET http://a.test/ HTTP/1.1\r\n\r\n").await;
+        let mut far = loop {
+            if let Some((_, _, far)) = dialer.dialed.lock().unwrap().pop() {
+                break far;
+            }
+            tokio::task::yield_now().await;
+        };
+        read_some(&mut far).await;
+        far.write_all(b"HTTP/1.1 200 OK\r\n\r\nbody").await.unwrap();
+        far.shutdown().await.unwrap();
+        let mut response = String::new();
+        client.read_to_string(&mut response).await.unwrap();
+        assert!(response.ends_with("body"));
+    }
+
+    #[tokio::test]
+    async fn both_kinds_of_request_report_a_failed_dial() {
+        let dialer = FakeDialer {
+            refuses: true,
+            ..Default::default()
+        };
+        for text in [
+            "CONNECT x.com:443 HTTP/1.1\r\n\r\n",
+            "GET http://x.com/ HTTP/1.1\r\n\r\n",
+        ] {
+            let mut client = request(&dialer, text).await;
+            assert!(read_some(&mut client).await.starts_with("HTTP/1.1 502"));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_malformed_request_is_answered() {
+        let mut client = request(&FakeDialer::default(), "nonsense\r\n\r\n").await;
+        assert!(read_some(&mut client).await.starts_with("HTTP/1.1 400"));
+    }
+
+    #[test]
+    fn plain_requests_are_rewritten_for_the_origin() {
+        let request = Request::parse(
+            "GET http://a.test:8080/p?q=1 HTTP/1.1\r\nHost: a.test:8080\r\nProxy-Connection: keep-alive",
+        )
+        .unwrap();
+        assert_eq!(
+            request,
+            Request {
+                host: "a.test".into(),
+                port: 8080,
+                forwarded_head: Some(
+                    "GET /p?q=1 HTTP/1.1\r\nHost: a.test:8080\r\nConnection: close\r\n\r\n".into()
+                ),
+            }
+        );
+    }
+
+    #[test]
+    fn connect_accepts_an_ipv6_literal() {
+        let request = Request::parse("CONNECT [::1]:443 HTTP/1.1").unwrap();
+        assert_eq!((request.host.as_str(), request.port), ("::1", 443));
+    }
 }
