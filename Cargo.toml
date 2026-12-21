@@ -27,6 +27,7 @@ anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 directories = "6"
+socket2 = "0.6"
 url = "2"
 
 [target.'cfg(windows)'.dependencies]

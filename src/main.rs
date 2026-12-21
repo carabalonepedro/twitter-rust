@@ -2,10 +2,10 @@
 
 mod app_files;
 mod control_panel;
+mod identity;
 mod proxy;
 mod tunnel;
 mod updater;
-mod warp_config;
 
 use anyhow::Result;
 use std::net::SocketAddr;
@@ -18,8 +18,8 @@ use tracing::{error, info};
 struct ProxyArg(String);
 
 async fn boot_warp_proxy() -> Result<SocketAddr> {
-    let cfg = warp_config::load_or_register().await?;
-    let tun = tunnel::WarpTunnel::start(cfg).await?;
+    let identity = identity::load_or_register().await?;
+    let tun = tunnel::WarpTunnel::start(identity).await?;
     let addr = proxy::start(tun).await?;
     Ok(addr)
 }

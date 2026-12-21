@@ -3927,6 +3927,7 @@ dependencies = [
  "serde",
  "serde_json",
  "smoltcp",
+ "socket2",
  "tauri",
  "tauri-build",
  "tokio",
