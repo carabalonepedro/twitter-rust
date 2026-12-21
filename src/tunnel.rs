@@ -1,3 +1,4 @@
+use crate::proxy::Dialer;
 use crate::warp_config::WarpConfig;
 use anyhow::{anyhow, Result};
 use boringtun::noise::{Tunn, TunnResult};
@@ -183,7 +184,7 @@ impl WarpTunnel {
         })
     }
 
-    pub async fn resolve_dns(&self, host: &str) -> Result<Ipv4Addr> {
+    async fn resolve_dns(&self, host: &str) -> Result<Ipv4Addr> {
         if let Ok(ip) = host.parse::<Ipv4Addr>() {
             return Ok(ip);
         }
@@ -219,7 +220,7 @@ impl WarpTunnel {
         Ok(ip)
     }
 
-    pub async fn connect_tcp(&self, ip: Ipv4Addr, port: u16) -> Result<DuplexStream> {
+    async fn connect_tcp(&self, ip: Ipv4Addr, port: u16) -> Result<DuplexStream> {
         let (tx, rx) = oneshot::channel();
         self.cmd_tx
             .send(TunnelCommand::ConnectTcp { ip, port, reply: tx })
@@ -229,6 +230,15 @@ impl WarpTunnel {
         tokio::time::timeout(Duration::from_secs(12), rx)
             .await
             .map_err(|_| anyhow!("TCP connect timeout to {}:{}", ip, port))??
+    }
+}
+
+impl Dialer for WarpTunnel {
+    type Stream = DuplexStream;
+
+    async fn dial(&self, host: &str, port: u16) -> Result<DuplexStream> {
+        let ip = self.resolve_dns(host).await?;
+        self.connect_tcp(ip, port).await
     }
 }
 

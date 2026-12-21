@@ -20,7 +20,7 @@ struct ProxyArg(String);
 async fn boot_warp_proxy() -> Result<SocketAddr> {
     let cfg = warp_config::load_or_register().await?;
     let tun = tunnel::WarpTunnel::start(cfg).await?;
-    let addr = proxy::start_http_proxy(tun).await?;
+    let addr = proxy::start(tun).await?;
     Ok(addr)
 }
 
