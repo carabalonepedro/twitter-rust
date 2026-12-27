@@ -9,6 +9,7 @@ fn main() {
         "cpft_storage_remove",
         "cpft_storage_set",
         "route_status",
+        "start_address",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

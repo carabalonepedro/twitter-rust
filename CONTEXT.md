@@ -34,6 +34,16 @@ _Avoid_: Stream, socket
 Said of a link whose endpoint no longer answers handshakes. Silence alone is not a stall.
 _Avoid_: Idle, quiet
 
+### Links
+
+**Outside link**:
+A link on X to any other site. It opens in the default browser, never in the app.
+_Avoid_: External URL
+
+**Handed-over link**:
+An X address another program passes to the app as an argument. The running X page shows it, once the WARP route is ready.
+_Avoid_: Deep link
+
 ### Control Panel
 
 **Control Panel**:

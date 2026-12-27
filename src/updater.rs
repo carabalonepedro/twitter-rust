@@ -7,6 +7,7 @@ mod release;
 
 use anyhow::{Context, Result};
 use release::{Decision, Release};
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -33,8 +34,8 @@ pub fn check(app: AppHandle) {
     }
     tauri::async_runtime::spawn(async move {
         match update().await {
-            Ok(true) => app.exit(0),
-            Ok(false) => {}
+            Ok(Some(exe)) => restart(&app, exe),
+            Ok(None) => {}
             Err(e) => {
                 warn!("Update failed: {:#}", e);
                 dialog::error(TITLE, format!("Não foi possível atualizar:\n\n{e:#}")).await;
@@ -44,8 +45,26 @@ pub fn check(app: AppHandle) {
     });
 }
 
-/// Returns whether a new version was started in place of this one.
-async fn update() -> Result<bool> {
+/// Starts the new version in place of this one. The single instance lock goes
+/// first, or the new version would find this one and exit. The lock belongs to
+/// the main thread.
+fn restart(app: &AppHandle, exe: PathBuf) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        tauri_plugin_single_instance::destroy(&handle);
+        match Command::new(&exe).spawn() {
+            Ok(_) => handle.exit(0),
+            Err(e) => {
+                warn!("The new version did not start: {}", e);
+                let text = format!("A nova versão foi instalada, mas não abriu:\n\n{e}");
+                tauri::async_runtime::spawn(dialog::error(TITLE, text));
+            }
+        }
+    });
+}
+
+/// Returns the executable to start if a new version was installed.
+async fn update() -> Result<Option<PathBuf>> {
     let client = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(30))
@@ -58,7 +77,7 @@ async fn update() -> Result<bool> {
         Decision::UpToDate => {
             let message = format!("Você já está na versão mais recente (v{VERSION}).");
             dialog::info(TITLE, message).await;
-            return Ok(false);
+            return Ok(None);
         }
         Decision::Update(update) => update,
     };
@@ -68,7 +87,7 @@ async fn update() -> Result<bool> {
         update.version
     );
     if !dialog::ask(TITLE, question).await {
-        return Ok(false);
+        return Ok(None);
     }
 
     let checksums = get(&client, &update.checksums_url)
@@ -81,10 +100,7 @@ async fn update() -> Result<bool> {
 
     let exe = std::env::current_exe()?;
     install::replace(&exe, &program)?;
-    Command::new(&exe)
-        .spawn()
-        .context("a nova versão foi instalada, mas não abriu")?;
-    Ok(true)
+    Ok(Some(exe))
 }
 
 async fn get(client: &reqwest::Client, url: &str) -> Result<Vec<u8>> {

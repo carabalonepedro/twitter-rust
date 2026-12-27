@@ -171,6 +171,12 @@
           "markdownDescription": "Enables the route_status command without any pre-configured scope."
         },
         {
+          "description": "Enables the start_address command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-start-address",
+          "markdownDescription": "Enables the start_address command without any pre-configured scope."
+        },
+        {
           "description": "Denies the cpft_open_options command without any pre-configured scope.",
           "type": "string",
           "const": "deny-cpft-open-options",
@@ -217,6 +223,12 @@
           "type": "string",
           "const": "deny-route-status",
           "markdownDescription": "Denies the route_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the start_address command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-start-address",
+          "markdownDescription": "Denies the start_address command without any pre-configured scope."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",
