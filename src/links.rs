@@ -40,9 +40,17 @@ fn destination(url: &Url) -> Destination {
             Some(_) => Destination::Browser,
             None => Destination::Nowhere,
         },
-        "mailto" => Destination::Browser,
+        "mailto" if is_shell_safe(url) => Destination::Browser,
         _ => Destination::Nowhere,
     }
+}
+
+/// A `mailto:` address reaches the mail program through its command line, and
+/// the URL parser doesn't escape quotes or spaces in it, as it does for http.
+fn is_shell_safe(url: &Url) -> bool {
+    url.as_str()
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || "-._~:/?#[]@!$&'()*+,;=%".contains(c))
 }
 
 fn belongs_to_x(host: &str) -> bool {
@@ -191,6 +199,8 @@ mod tests {
         assert_eq!(to("file:///C:/Windows/System32/calc.exe"), Destination::Nowhere);
         assert_eq!(to("ms-msdt:/id"), Destination::Nowhere);
         assert_eq!(to("about:blank"), Destination::Nowhere);
+        assert_eq!(to("mailto:a@b.c\" /x"), Destination::Nowhere);
+        assert_eq!(to("mailto:a b"), Destination::Nowhere);
     }
 
     #[test]
