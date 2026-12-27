@@ -11,6 +11,8 @@ Desktop launcher for X (`https://x.com`) built with **Rust + Tauri v2**, routing
 - **Internal DNS over tunnel:** resolves DNS via `1.1.1.1:53` / `1.0.0.1:53` inside the WireGuard tunnel, bypassing ISP DNS/SNI/routing issues.
 - **Embedded Control Panel for Twitter (v4.99.9):** disabled by default; press **`Ctrl+,`** (or right-click the tray icon -> **Control Panel**) to open the full settings UI and customize X live.
 - **Updates from the tray:** the download is checked against the release's SHA-256 before it replaces the app.
+- **Links in the right place:** outside links open in your default browser, with X's `t.co` redirects resolved inside the tunnel.
+- **Opens links from other apps:** `twitter-rust.exe <x.com address>` shows it in the running window. The app lists itself in the user's Windows *App Paths*, which is how WhatsApp Lite finds it.
 - **Clean window:** no top menu bar, system tray icon, standalone Windows `.exe`.
 
 ## Download

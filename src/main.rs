@@ -3,7 +3,9 @@
 mod app_files;
 mod control_panel;
 mod identity;
+mod links;
 mod proxy;
+mod registration;
 mod route;
 mod tunnel;
 mod updater;
@@ -15,7 +17,7 @@ use route::{Route, Status};
 use std::time::Duration;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, State, Url};
 use tracing::info;
 
 #[tauri::command]
@@ -28,9 +30,13 @@ fn route_status(route: State<'_, Route>) -> Status {
     route.status()
 }
 
-fn main() -> Result<()> {
-    updater::clean_up();
+/// Where the connecting page goes once the route is ready.
+#[tauri::command]
+fn start_address(start: State<'_, windows::Start>) -> Url {
+    start.leave()
+}
 
+fn main() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -40,16 +46,21 @@ fn main() -> Result<()> {
 
     // The route runs here for as long as the app does
     let runtime = tokio::runtime::Runtime::new()?;
-    let route = runtime.block_on(Route::start())?;
 
     if std::env::args().any(|a| a == "--test-warp") {
-        return runtime.block_on(test_route(&route));
+        return runtime.block_on(async { test_route(&Route::start().await?).await });
     }
 
-    info!("Opening windows behind {}", route.proxy_url());
+    let handle = runtime.handle().clone();
     tauri::Builder::default()
+        // Has to come first: in a second instance it hands the arguments to the
+        // running one and exits. That must happen before the route starts, as
+        // two tunnels can't share one WARP identity.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            open_from_another_instance(app, args);
+        }))
         .manage(ControlPanel::open(app_files::path_of("cpft_config.json")))
-        .manage(route)
+        .manage(windows::Start::default())
         .invoke_handler(tauri::generate_handler![
             control_panel::cpft_page_config,
             control_panel::cpft_page_store,
@@ -59,14 +70,34 @@ fn main() -> Result<()> {
             control_panel::cpft_storage_set,
             cpft_open_options,
             route_status,
+            start_address,
         ])
-        .setup(|app| {
+        .setup(move |app| {
+            updater::clean_up();
+            registration::register();
+            let route = handle.block_on(Route::start())?;
+            info!("Opening windows behind {}", route.proxy_url());
+            app.manage(route);
             add_tray(app.handle())?;
-            windows::open_x(app.handle())?;
+            windows::open_x(app.handle(), links::from_args(std::env::args()))?;
             Ok(())
         })
         .run(tauri::generate_context!())?;
     Ok(())
+}
+
+/// The app was started again, perhaps with a link to open.
+///
+/// This arrives inside a message from the other process, where Windows refuses
+/// the calls WebView2 needs, so the work happens elsewhere.
+fn open_from_another_instance(app: &AppHandle, args: Vec<String>) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        match links::from_args(args) {
+            Some(address) => windows::show_address(&app, address),
+            None => windows::show_x(&app),
+        }
+    });
 }
 
 fn add_tray(app: &AppHandle) -> tauri::Result<()> {

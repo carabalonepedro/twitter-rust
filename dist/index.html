@@ -56,7 +56,9 @@
           lastError: String(error),
         }));
         // replace() keeps this page out of the history
-        if (status.state === 'ready') return location.replace('https://x.com/');
+        if (status.state === 'ready') {
+          return location.replace(await window.__TAURI_INTERNALS__.invoke('start_address'));
+        }
         problem.hidden = !status.lastError;
         document.getElementById('detail').textContent = status.lastError || '';
         setTimeout(follow, 300);
